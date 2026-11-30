@@ -184,7 +184,7 @@
     "sections.organism.display_mapping.labels.ModelBank": "Banque de modèles / Établissement source",
     "sections.organism.display_mapping.labels.NCBITaxon": "Espèce",
     "sections.organism.display_mapping.labels.PATO": "Sexe",
-    "sections.organism.fields.modelbank_search.help": "Optionnel. Si le matériel provient d'une banque de modèles, d'une biobanque ou d'un stock cryoconservé, recherchez ici l'établissement détenteur, afin de retrouver ensemble les jeux de données issus de la même source.",
+    "sections.organism.fields.modelbank_search.help": "Optionnel. Si le modèle est banqué ou cryoconservé, recherchez ici l'établissement détenteur, afin de retrouver ensemble les jeux de données issus de la même source.",
     "sections.organism.fields.modelbank_search.label": "Banque de modèles / Établissement source (ROR)",
     "sections.organism.fields.modelbank_search.placeholder": "Rechercher dans le registre ROR…",
     "sections.organism.fields.organism_choice.label": "Organisme modèle",

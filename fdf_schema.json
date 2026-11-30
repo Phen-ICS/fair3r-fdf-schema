@@ -1742,7 +1742,7 @@
           "api": "ror",
           "allow_manual": true,
           "required": false,
-          "help": "Optional. If the material comes from a model bank, biobank or cryopreserved stock, search for the holding institution here, so datasets from the same source can be found together.",
+          "help": "Optional. If the model is banked or cryopreserved, search for the holding institution here, so datasets from the same source can be found together.",
           "placeholder": "Search ROR registry…",
           "output": {
             "path": "subjects",
