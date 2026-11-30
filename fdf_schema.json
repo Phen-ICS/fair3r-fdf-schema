@@ -1734,6 +1734,26 @@
               "schemeURI": "http://purl.obolibrary.org/obo/"
             }
           }
+        },
+        {
+          "id": "biobank_search",
+          "label": "Biobank / Source Institution (ROR)",
+          "type": "api_search",
+          "api": "ror",
+          "allow_manual": true,
+          "required": false,
+          "help": "Optional. If the material comes from a biobank or cryopreserved stock, search for the holding institution here, so datasets from the same source can be found together.",
+          "placeholder": "Search ROR registry…",
+          "output": {
+            "path": "subjects",
+            "mode": "append_if",
+            "tpl": {
+              "subject": "$label",
+              "subjectScheme": "Biobank",
+              "valueURI": "$id"
+            },
+            "also_description": true
+          }
         }
       ],
       "display_mapping": {
@@ -1743,12 +1763,14 @@
         "filter": {
           "subjectScheme": [
             "NCBITaxon",
-            "PATO"
+            "PATO",
+            "Biobank"
           ]
         },
         "labels": {
           "NCBITaxon": "Species",
-          "PATO": "Sex"
+          "PATO": "Sex",
+          "Biobank": "Biobank / Source Institution"
         },
         "accent_color": "#2f855a",
         "display_type": "composite"
@@ -2538,26 +2560,6 @@
             },
             "also_description": true
           }
-        },
-        {
-          "id": "biobank_search",
-          "label": "Biobank / Source Institution (ROR)",
-          "type": "api_search",
-          "api": "ror",
-          "allow_manual": true,
-          "required": false,
-          "help": "Optional. If the material comes from a biobank or cryopreserved stock, search for the holding institution here, so datasets from the same source can be found together.",
-          "placeholder": "Search ROR registry…",
-          "output": {
-            "path": "subjects",
-            "mode": "append_if",
-            "tpl": {
-              "subject": "$label",
-              "subjectScheme": "Biobank",
-              "valueURI": "$id"
-            },
-            "also_description": true
-          }
         }
       ],
       "display_mapping": {
@@ -2568,15 +2570,13 @@
           "subjectScheme": [
             "UBERON",
             "FMA",
-            "CL",
-            "Biobank"
+            "CL"
           ]
         },
         "labels": {
           "UBERON": "Tissue / Organ",
           "FMA": "Source Tissue",
-          "CL": "Source Cell Type",
-          "Biobank": "Biobank / Source Institution"
+          "CL": "Source Cell Type"
         },
         "accent_color": "#15803d",
         "display_type": "composite"

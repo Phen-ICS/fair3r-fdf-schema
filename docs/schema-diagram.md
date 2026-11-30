@@ -54,6 +54,7 @@ flowchart TB
         direction TB
         f_organism_organism_choice("organism_choice<br/>type: preset_or_search<br/>api: NCBI Taxonomy (OLS4)<br/>ontology: NCBITaxon<br/>uri: http://purl.obolibrary.org/obo/<br/>vocab: organism_presets"):::apiField
         f_organism_sex("sex<br/>type: preset_or_search<br/>api: PATO (OLS4)<br/>ontology: PATO<br/>uri: http://purl.obolibrary.org/obo/<br/>vocab: sex_presets"):::apiField
+        f_organism_biobank_search("biobank_search<br/>type: api_search<br/>api: ROR<br/>ontology: Biobank"):::apiField
         style sec_organism fill:#2f855a1a,stroke:#2f855a,stroke-width:2px
     end
     subgraph sec_strain["Genetic Background / Strain"]
@@ -104,7 +105,6 @@ flowchart TB
         f_anatomy_anat_search("anat_search<br/>type: api_search<br/>api: UBERON (OLS4)<br/>ontology: UBERON<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_anatomy_source_tissue_search("source_tissue_search<br/>type: api_search<br/>api: FMA (OLS4)<br/>ontology: FMA<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_anatomy_source_cell_type_search("source_cell_type_search<br/>type: api_search<br/>api: Cell Ontology (OLS4)<br/>ontology: CL<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
-        f_anatomy_biobank_search("biobank_search<br/>type: api_search<br/>api: ROR<br/>ontology: Biobank"):::apiField
         style sec_anatomy fill:#15803d1a,stroke:#15803d,stroke-width:2px
     end
     f_title_publication_year ~~~ f_title_resource_type
@@ -132,7 +132,8 @@ flowchart TB
     f_contributors_orcid ~~~ f_contributors_affiliation
     f_contributors_affiliation ~~~ f_organism_organism_choice
     f_organism_organism_choice ~~~ f_organism_sex
-    f_organism_sex ~~~ f_strain_strain_search
+    f_organism_sex ~~~ f_organism_biobank_search
+    f_organism_biobank_search ~~~ f_strain_strain_search
     f_strain_strain_search ~~~ f_interventions_intervention_types
     f_interventions_intervention_types ~~~ f_genes_cross_species_gene
     f_genes_cross_species_gene ~~~ f_genes_gene_search
@@ -154,7 +155,6 @@ flowchart TB
     f_disease_phenotype_search ~~~ f_anatomy_anat_search
     f_anatomy_anat_search ~~~ f_anatomy_source_tissue_search
     f_anatomy_source_tissue_search ~~~ f_anatomy_source_cell_type_search
-    f_anatomy_source_cell_type_search ~~~ f_anatomy_biobank_search
     f_genes_gene_search -.->|enables| f_genes_allele_search
     f_genes_allele_search -.->|pushes to| f_genes_mutationType_display
     f_genes_genetic_background -.->|triggers| f_genes_xenopus_line_type
