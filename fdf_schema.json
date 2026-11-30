@@ -1,11 +1,11 @@
 {
   "$schema": "./schema/fdf-contract.schema.json",
   "$id": "https://raw.githubusercontent.com/Phen-ICS/fair3r-fdf-schema/main/fdf_schema.json",
-  "version": "3.1.3",
+  "version": "3.1.4",
   "meta": {
     "title": "Open Science Dataset Registration Wizard",
     "description": "Declarative form configuration. The CKAN runtime implements rendering, validation, API resolution and export behavior.",
-    "changelog": "3.1.3 - The ontology or database a field searches is shown as a badge by the consumer (from `source_tag` / `extra_params.ontology`), so it leaves the labels (ROR, ChEBI, EFO, MONDO, uPheno, UBERON, FMA, CL); `source_tag` added to ror, ols_chebi, ols_upheno, ols_ncbitaxon. 3.1.2 - Mouse allele search also queries MouseMine (allele name or nickname, strain name, MGI id), merged after Alliance and skipped when MouseMine is down. 3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
+    "changelog": "3.1.4 - Mouse strain search also queries MouseMine (strain names with their MGI identifier), after EFO. 3.1.3 - The ontology or database a field searches is shown as a badge by the consumer (from `source_tag` / `extra_params.ontology`), so it leaves the labels (ROR, ChEBI, EFO, MONDO, uPheno, UBERON, FMA, CL); `source_tag` added to ror, ols_chebi, ols_upheno, ols_ncbitaxon. 3.1.2 - Mouse allele search also queries MouseMine (allele name or nickname, strain name, MGI id), merged after Alliance and skipped when MouseMine is down. 3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
     "publisher_default": "FAIR3R"
   },
   "apis": {
@@ -465,6 +465,30 @@
             "geneMutationType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}"
           }
         }
+      }
+    },
+    "mousemine_strain_search": {
+      "label": "MouseMine Strain Search (Mus musculus)",
+      "source_tag": "MouseMine",
+      "url": "https://www.mousemine.org/mousemine/service/search",
+      "method": "GET",
+      "query_param": "q",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "extra_params": {
+        "format": "json",
+        "size": "10",
+        "facet_Category": "Strain"
+      },
+      "result_path": "results",
+      "result_limit": 8,
+      "mapper": {
+        "strategy": "array",
+        "label": "{{fields.name}}",
+        "sublabel": "{{fields.primaryIdentifier}} \u2022 {{fields.attributeString}}",
+        "id": "https://www.informatics.jax.org/strain/{{fields.primaryIdentifier}}",
+        "scheme": "MGI"
       }
     },
     "alliance_allele_search_rat": {
@@ -1851,10 +1875,20 @@
           "label": "Strain or Line",
           "type": "api_search",
           "api": "ols_efo",
+          "api_by_taxon": {
+            "default": "ols_efo",
+            "10090": "ols_efo",
+            "10116": "ols_efo"
+          },
+          "api_fallback": {
+            "10090": [
+              "mousemine_strain_search"
+            ]
+          },
           "allow_manual": true,
           "required": true,
           "placeholder": "E.g. C57BL/6J, BALB/c, Wistar, Sprague-Dawley…",
-          "help": "Search for genetic background or strain. Required for mouse and rat models.",
+          "help": "Search for genetic background or strain. Required for mouse and rat models. For mouse, MouseMine (MGI) is searched too: mouse strain names with their MGI identifier.",
           "output": {
             "path": "subjects",
             "mode": "append",

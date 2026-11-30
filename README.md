@@ -1054,6 +1054,8 @@ Add an entry here for each significant schema change:
 - Bumped schema version to 3.1.2
 - The ontology or database a field searches is no longer written in its label (`Modeled Disease (MONDO)` becomes `Modeled Disease`): the form shows it as a colored badge at the right of the title, from the field's APIs (`source_tag`, else the upper-cased `extra_params.ontology`). A field with several sources (several APIs for an organism, or an API over several ontologies such as `ols_so`'s `so,ncit`) shows one switchable badge per source. Added `source_tag` to `ror` (ROR), `ols_chebi` (ChEBI), `ols_upheno` (uPheno) and `ols_ncbitaxon` (NCBITaxon), whose upper-cased ontology would not be their name. Fixed the French label of `chem_search`, which was the one of another field
 - Bumped schema version to 3.1.3
+- Added the `mousemine_strain_search` API (MouseMine keyword search, `facet_Category=Strain`) and set it as `strain_search`'s `api_fallback` for mouse (10090): EFO comes first for every organism (`api_by_taxon` now names `ols_efo` for mouse, rat and by default), MouseMine adds the mouse strains of the MGI nomenclature with their MGI identifier (e.g. `C57BL/6JSfdAnu-Ikzf1<plstc>`, `MGI:4442929`), which EFO does not list. A MouseMine failure is skipped without breaking the field. Rat and the other organisms are unchanged
+- Bumped schema version to 3.1.4
 
 ---
 

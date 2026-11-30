@@ -1,5 +1,5 @@
 {
-  "version": "3.1.3",
+  "version": "3.1.4",
   "locale": "fr",
   "strings": {
     "apis.alliance_allele_search_cel.label": "Recherche d'allèles Alliance Genome (Caenorhabditis elegans)",
@@ -10,6 +10,7 @@
     "apis.alliance_variant_search.label": "Recherche de variants Alliance Genome",
     "apis.ensembl_allele.label": "Allèle Ensembl",
     "apis.mousemine_allele_search.label": "Recherche d'allèles MouseMine (Mus musculus)",
+    "apis.mousemine_strain_search.label": "Recherche de souches MouseMine (Mus musculus)",
     "apis.mygene.label": "MyGene.info",
     "apis.ols_chebi.label": "ChEBI",
     "apis.ols_cl.label": "Cell Ontology (OLS4)",
@@ -223,7 +224,7 @@
     "sections.related_identifiers.fields.related_relation_type.options.References.label": "ressources",
     "sections.related_identifiers.title": "Ressources et références associées",
     "sections.strain.display_mapping.labels.speciesBackground": "Section",
-    "sections.strain.fields.strain_search.help": "Recherchez le fond génétique ou la souche. Obligatoire pour les modèles souris et rat.",
+    "sections.strain.fields.strain_search.help": "Recherchez le fond génétique ou la souche. Obligatoire pour les modèles souris et rat. Pour la souris, MouseMine (MGI) est aussi interrogé : noms de souches de souris avec leur identifiant MGI.",
     "sections.strain.fields.strain_search.label": "Souche ou lignée",
     "sections.strain.fields.strain_search.placeholder": "Ex. : C57BL/6J, BALB/c, Wistar, Sprague-Dawley…",
     "sections.strain.title": "Background génétique / souche",
