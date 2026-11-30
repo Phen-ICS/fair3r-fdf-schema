@@ -246,3 +246,18 @@ td.sec-name { border-left: 4px solid var(--accent-row, var(--border)); }
 @media (max-width: 800px) {
   .hero-map-thumb { display: none; }
 }
+
+/* Diagram: unfolding sections, field rows, URLs */
+.dgm-section { cursor: pointer; }
+.dgm-row { cursor: default; }
+.dgm-row:hover rect { fill: #f1f7fc; }
+.dgm-source { cursor: pointer; }
+.dgm-source.pinned rect { filter: drop-shadow(0 1px 3px rgba(17, 104, 159, 0.4)); }
+.dgm-url { cursor: pointer; }
+.dgm-url:hover { fill: var(--accent-strong); text-decoration: underline; }
+.dgm-rails .dep { stroke: #9aa5b1; stroke-width: 1.2; stroke-dasharray: none; fill: none; }
+.dgm-sep { width: 1px; background: var(--border); margin: 3px 4px; }
+.dgm-bar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dgm-tools { flex-wrap: wrap; }
+.dgm-bar button { font-size: 12px; padding: 4px 10px; }
+.dgm-tools { gap: 4px; }

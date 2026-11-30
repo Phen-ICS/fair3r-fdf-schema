@@ -658,7 +658,7 @@ def overview_svg(schema: dict) -> str:
             x2 = source_x
             y1, y2 = y_of[sid], src_y[tag]
             out.append(
-                f'<path class="dgm-edge" data-from="{esc(sid)}" data-to="{esc(tag)}" fill="none" '
+                f'<path class="dgm-edge" data-ids="{esc(sid)} {esc(tag)}" fill="none" '
                 f'd="M{x1} {y1} C{x1 + 110} {y1} {x2 - 110} {y2} {x2} {y2}"/>'
             )
     out.append("</g>")
@@ -694,8 +694,68 @@ def overview_svg(schema: dict) -> str:
     return "".join(out)
 
 
+def diagram_data(schema: dict) -> str:
+    """The diagram as JSON (sections with their fields, sources with their URLs), for diagram.js."""
+    opens = opened_by(schema)
+    titles = {s["id"]: plain(s.get("title", s["id"])) for s in schema["sections"]}
+    sources: dict[str, dict] = {}
+    sections = []
+    for section in schema["sections"]:
+        fields = []
+        labels = {
+            f["id"]: plain(f.get("label") or f["id"])
+            for f in walk_fields(section.get("fields"))
+        }
+        for field in walk_fields(section.get("fields")):
+            tags = []
+            for key in field_api_keys(field):
+                api = schema["apis"].get(key)
+                tag = api_tag(api) if api else ""
+                if not tag:
+                    continue
+                if tag not in tags:
+                    tags.append(tag)
+                info = sources.setdefault(
+                    tag, {"colors": list(tag_color(tag, schema)), "urls": []}
+                )
+                if api.get("url") and api["url"] not in info["urls"]:
+                    info["urls"].append(api["url"])
+            fields.append(
+                {
+                    "id": field["id"],
+                    "label": labels[field["id"]],
+                    "type": field["type"],
+                    "required": bool(field.get("required")),
+                    "sources": tags,
+                    "needs": field.get("depends_on")
+                    if field.get("depends_on") in labels
+                    else None,
+                }
+            )
+        accent = (section.get("display_mapping") or {}).get("accent_color") or "#718096"
+        opened = opens.get(section["id"])
+        sections.append(
+            {
+                "id": section["id"],
+                "icon": section.get("icon", ""),
+                "title": titles[section["id"]],
+                "accent": accent,
+                "parent": opened["parent"] if opened else None,
+                "opens": opened["text"] if opened else "",
+                "fields": fields,
+            }
+        )
+    payload = json.dumps({"sections": sections, "sources": sources}, ensure_ascii=False)
+    # "</" would end the script element
+    return f'<script type="application/json" id="dgm-data">{payload.replace("</", "<\\/")}</script>'
+
+
 def diagram_viewer(schema: dict, modal: bool = False) -> str:
     zoom = (
+        '<button type="button" data-act="expand" title="Unfold every section to see its fields">Unfold</button>'
+        '<button type="button" data-act="collapse" title="Fold every section">Fold</button>'
+        '<button type="button" data-act="urls" aria-pressed="false" title="Show the URL of each source">URLs</button>'
+        '<span class="dgm-sep"></span>'
         '<button type="button" data-act="out" title="Zoom out">−</button>'
         '<button type="button" data-act="in" title="Zoom in">+</button>'
         '<button type="button" data-act="fit">Fit</button>'
@@ -719,10 +779,13 @@ def diagram_page(schema: dict) -> Page:
         "<p>How the form is put together: the sections of the form on the left (border in the "
         "section's own color; an indented section is opened by the one above it) and the data sources "
         "their fields search on the right, with the same badges as in the form. Hover a section or a "
-        "source to follow its links; drag to move, <kbd>Ctrl</kbd> + wheel or the buttons to zoom. "
+        "source to follow its links, click a section to unfold its fields (an arrow on the left joins a "
+        "field to the one it needs), click a source or use <em>URLs</em> to see where it is queried; "
+        "drag to move, <kbd>Ctrl</kbd> + wheel or the buttons to zoom. "
         "Generated from <code>fdf_schema.json</code>.</p>"
-        f"{diagram_viewer(schema)}"
-        '<p class="muted">Every field with its type and sources is on the <a href="fields.html">Fields</a> '
+        f"{diagram_viewer(schema)}{diagram_data(schema)}"
+        '<p class="muted">Click a section to unfold its fields; click a source to show its URLs. '
+        'Every field with its type and sources is on the <a href="fields.html">Fields</a> '
         "page; the same schema as a Mermaid chart (drawn by GitHub) is "
         f'<a href="{REPO_URL}/blob/main/docs/schema-diagram.md">docs/schema-diagram.md</a>.</p>'
     )
@@ -905,6 +968,7 @@ def build(root: Path, out: Path) -> None:
         f'<div class="figures">{figs}</div></section><div class="cards">{tiles}</div>'
         f'<h2 id="about">About this repository</h2>{home_body}'
         f'<dialog id="dgm-modal" class="dgm-modal" aria-label="Schema overview">{diagram_viewer(schema, modal=True)}</dialog>'
+        f"{diagram_data(schema)}"
     )
     write(
         "index.html",

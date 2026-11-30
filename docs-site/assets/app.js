@@ -47,128 +47,175 @@
     opener.addEventListener("click", function () { window.location.href = "diagram.html"; });
   }
 
-  // Hovering a section or a source of the overview dims everything not linked to it.
+  // Hovering a section, a field or a source dims everything not linked to it.
   function highlight(svg) {
-    var nodes = Array.prototype.slice.call(svg.querySelectorAll(".dgm-node"));
+    var nodes = Array.prototype.slice.call(svg.querySelectorAll(".dgm-node, .dgm-row"));
     var edges = Array.prototype.slice.call(svg.querySelectorAll(".dgm-edge"));
     if (!edges.length) { return; }
-    nodes.forEach(function (node) {
-      node.addEventListener("mouseenter", function () {
-        var id = node.getAttribute("data-id");
-        var linked = {};
-        linked[id] = true;
-        edges.forEach(function (edge) {
-          var hot = edge.getAttribute("data-from") === id || edge.getAttribute("data-to") === id;
-          edge.classList.toggle("hot", hot);
-          edge.classList.toggle("dim", !hot);
-          if (hot) { linked[edge.getAttribute("data-from")] = true; linked[edge.getAttribute("data-to")] = true; }
-        });
-        nodes.forEach(function (other) { other.classList.toggle("dim", !linked[other.getAttribute("data-id")]); });
+    var ids = edges.map(function (edge) {
+      return (edge.getAttribute("data-ids") || "").split(/\s+/).filter(Boolean);
+    });
+    function over(id) {
+      var linked = {};
+      linked[id] = true;
+      edges.forEach(function (edge, i) {
+        var hot = ids[i].indexOf(id) !== -1;
+        edge.classList.toggle("hot", hot);
+        edge.classList.toggle("dim", !hot);
+        if (hot) { ids[i].forEach(function (x) { linked[x] = true; }); }
       });
+      nodes.forEach(function (node) {
+        var own = node.getAttribute("data-id");
+        node.classList.toggle("dim", !linked[own] && own.indexOf(id + "/") !== 0);
+      });
+    }
+    function clear() {
+      edges.forEach(function (edge) { edge.classList.remove("hot", "dim"); });
+      nodes.forEach(function (node) { node.classList.remove("dim"); });
+    }
+    nodes.forEach(function (node) {
+      var id = node.getAttribute("data-id");
+      node.addEventListener("mouseenter", function () { over(id); });
       node.addEventListener("mouseleave", function () {
-        edges.forEach(function (edge) { edge.classList.remove("hot", "dim"); });
-        nodes.forEach(function (other) { other.classList.remove("dim"); });
+        // leaving a field row, still inside its section: the section's links come back
+        if (id.indexOf("/") !== -1) { over(id.split("/")[0]); } else { clear(); }
       });
     });
   }
 
-  // A diagram with tabs, zoom, drag and full screen.
+  // The diagram: unfold a section for its fields, show the URLs of a source, zoom, drag, full screen.
   function initDiagram(root) {
-    var views = Array.prototype.slice.call(root.querySelectorAll(".dgm-view"));
-    var state = {};
-    var current = views[0];
+    var view = root.querySelector(".dgm-view");
+    var stage = view.querySelector(".dgm-stage");
+    var dataElement = document.getElementById("dgm-data");
+    var data = dataElement && window.fdfDiagram ? JSON.parse(dataElement.textContent) : null;
+    var state = { open: {}, urls: false, pinned: {} };
+    var st = { w: 0, h: 0, scale: 1, x: 0, y: 0 };
 
-    function apply(view) {
-      var st = state[view.dataset.name];
-      if (!st) { return; }
-      st.stage.style.transform = "translate(" + st.x + "px," + st.y + "px) scale(" + st.scale + ")";
+    function apply() {
+      stage.style.transform = "translate(" + st.x + "px," + st.y + "px) scale(" + st.scale + ")";
     }
-    function fit(view) {
-      var st = state[view.dataset.name];
-      if (!st) { return; }
+    function fit() {
       var w = view.clientWidth, h = view.clientHeight;
-      if (view.dataset.fit === "width") {
+      st.scale = Math.min(w / st.w, h / st.h, 1.4);
+      if (st.scale < 0.55) {
+        // a long diagram (sections unfolded): fit the width and scroll down instead of shrinking it
         st.scale = Math.min(w / st.w, 1.2);
         st.x = (w - st.w * st.scale) / 2;
-        st.y = 0;
+        st.y = 10;
       } else {
-        st.scale = Math.min(w / st.w, h / st.h, 1.4);
         st.x = (w - st.w * st.scale) / 2;
         st.y = (h - st.h * st.scale) / 2;
       }
-      apply(view);
+      apply();
     }
-    function zoom(view, factor, cx, cy) {
-      var st = state[view.dataset.name];
-      if (!st) { return; }
+    function zoom(factor, cx, cy) {
       var next = Math.max(0.1, Math.min(4, st.scale * factor));
       cx = cx === undefined ? view.clientWidth / 2 : cx;
       cy = cy === undefined ? view.clientHeight / 2 : cy;
       st.x = cx - (cx - st.x) * (next / st.scale);
       st.y = cy - (cy - st.y) * (next / st.scale);
       st.scale = next;
-      apply(view);
+      apply();
     }
-
-    views.forEach(function (view, i) {
-      var stage = view.querySelector(".dgm-stage");
-      function ready() {
-        var svg = stage.querySelector("svg");
+    // draw from the data (the page ships a static drawing as a fallback)
+    function draw(refit) {
+      var svg;
+      if (data) {
+        var out = window.fdfDiagram.render(data, state);
+        stage.innerHTML = out.svg;
+        svg = stage.querySelector("svg");
+        st.w = out.width;
+        st.h = out.height;
+      } else {
+        svg = stage.querySelector("svg");
         var box = svg.viewBox.baseVal;
-        svg.removeAttribute("style");
-        svg.setAttribute("width", box.width);
-        svg.setAttribute("height", box.height);
-        state[view.dataset.name] = { stage: stage, w: box.width, h: box.height, scale: 1, x: 0, y: 0 };
-        highlight(svg);
-        if (view === current) { fit(view); }
+        st.w = box.width;
+        st.h = box.height;
       }
-      ready();
+      svg.removeAttribute("style");
+      svg.setAttribute("width", st.w);
+      svg.setAttribute("height", st.h);
+      highlight(svg);
+      if (refit) { fit(); } else { apply(); }
+    }
+    draw(true);
 
-      // drag to move, Ctrl + wheel to zoom
-      var drag = null;
-      view.addEventListener("pointerdown", function (e) {
-        var st = state[view.dataset.name];
-        if (!st || e.button !== 0) { return; }
-        drag = { x: e.clientX - st.x, y: e.clientY - st.y };
-        view.setPointerCapture(e.pointerId);
-        view.classList.add("grab");
-      });
-      view.addEventListener("pointermove", function (e) {
-        if (!drag) { return; }
-        var st = state[view.dataset.name];
-        st.x = e.clientX - drag.x;
-        st.y = e.clientY - drag.y;
-        apply(view);
-      });
-      function end() { drag = null; view.classList.remove("grab"); }
-      view.addEventListener("pointerup", end);
-      view.addEventListener("pointercancel", end);
-      view.addEventListener("wheel", function (e) {
-        if (!e.ctrlKey && !document.fullscreenElement) { return; }
-        e.preventDefault();
-        var rect = view.getBoundingClientRect();
-        zoom(view, e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - rect.left, e.clientY - rect.top);
-      }, { passive: false });
+    // click: a section unfolds, a source shows its URLs
+    stage.addEventListener("click", function (e) {
+      if (!data || e.target.closest("a")) { return; }
+      var source = e.target.closest(".dgm-source");
+      var section = e.target.closest(".dgm-section");
+      if (source) {
+        var tag = source.getAttribute("data-source");
+        state.pinned[tag] = !state.pinned[tag];
+        draw(false);
+      } else if (section && !e.target.closest(".dgm-row")) {
+        var id = section.getAttribute("data-section");
+        state.open[id] = !state.open[id];
+        draw(false);
+      }
     });
+
+    // drag to move (a click that does not move still reaches the diagram), Ctrl + wheel to zoom
+    var press = null, dragging = false;
+    view.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) { return; }
+      press = { x: e.clientX, y: e.clientY, ox: st.x, oy: st.y, id: e.pointerId };
+      dragging = false;
+    });
+    view.addEventListener("pointermove", function (e) {
+      if (!press) { return; }
+      var dx = e.clientX - press.x, dy = e.clientY - press.y;
+      if (!dragging && Math.abs(dx) + Math.abs(dy) > 5) {
+        dragging = true;
+        view.setPointerCapture(press.id);
+        view.classList.add("grab");
+      }
+      if (dragging) {
+        st.x = press.ox + dx;
+        st.y = press.oy + dy;
+        apply();
+      }
+    });
+    function end() { press = null; view.classList.remove("grab"); }
+    view.addEventListener("pointerup", end);
+    view.addEventListener("pointercancel", end);
+    view.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey && !document.fullscreenElement) { return; }
+      e.preventDefault();
+      var rect = view.getBoundingClientRect();
+      zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
 
     root.querySelectorAll("[data-act]").forEach(function (button) {
       button.addEventListener("click", function () {
         var act = button.dataset.act;
-        if (act === "in") { zoom(current, 1.25); }
-        if (act === "out") { zoom(current, 1 / 1.25); }
-        if (act === "fit") { fit(current); }
+        if (act === "in") { zoom(1.25); }
+        if (act === "out") { zoom(1 / 1.25); }
+        if (act === "fit") { fit(); }
+        if (act === "expand" && data) {
+          data.sections.forEach(function (sec) { state.open[sec.id] = true; });
+          draw(true);
+        }
+        if (act === "collapse" && data) { state.open = {}; state.pinned = {}; draw(true); }
+        if (act === "urls" && data) {
+          state.urls = !state.urls;
+          button.setAttribute("aria-pressed", String(state.urls));
+          draw(false);
+        }
         if (act === "full") {
           if (document.fullscreenElement) { document.exitFullscreen(); }
           else if (root.requestFullscreen) { root.requestFullscreen(); }
         }
       });
     });
-    root.refit = function () { fit(current); };
+    root.refit = fit;
     document.addEventListener("fullscreenchange", function () {
       var full = document.fullscreenElement === root;
       var button = root.querySelector('[data-act="full"]');
       if (button) { button.textContent = full ? "✕ Exit full screen" : "⛶ Full screen"; }
-      setTimeout(function () { fit(current); }, 60);
+      setTimeout(fit, 60);
     });
   }
 
