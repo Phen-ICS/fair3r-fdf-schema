@@ -1,5 +1,5 @@
 {
-  "version": "3.1.4",
+  "version": "3.1.5",
   "locale": "fr",
   "strings": {
     "apis.alliance_allele_search_cel.label": "Recherche d'allèles Alliance Genome (Caenorhabditis elegans)",
@@ -224,7 +224,7 @@
     "sections.related_identifiers.fields.related_relation_type.options.References.label": "ressources",
     "sections.related_identifiers.title": "Ressources et références associées",
     "sections.strain.display_mapping.labels.speciesBackground": "Section",
-    "sections.strain.fields.strain_search.help": "Recherchez le fond génétique ou la souche. Obligatoire pour les modèles souris et rat. Pour la souris, MouseMine (MGI) est aussi interrogé : noms de souches de souris avec leur identifiant MGI.",
+    "sections.strain.fields.strain_search.help": "Recherchez le fond génétique ou la souche. Obligatoire pour les modèles souris et rat. Pour la souris, MouseMine (MGI) est aussi interrogé : noms de souches de souris avec leur identifiant MGI. Un nom complet copié depuis une page MGI perd les chevrons que MGI écrit autour de l'allèle et ne donne rien : saisissez le début du nom (C57BL/6JSfdAnu), le surnom de l'allèle (Plastic) ou son gène (Ikzf1).",
     "sections.strain.fields.strain_search.label": "Souche ou lignée",
     "sections.strain.fields.strain_search.placeholder": "Ex. : C57BL/6J, BALB/c, Wistar, Sprague-Dawley…",
     "sections.strain.title": "Background génétique / souche",

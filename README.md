@@ -1056,6 +1056,8 @@ Add an entry here for each significant schema change:
 - Bumped schema version to 3.1.3
 - Added the `mousemine_strain_search` API (MouseMine keyword search, `facet_Category=Strain`) and set it as `strain_search`'s `api_fallback` for mouse (10090): EFO comes first for every organism (`api_by_taxon` now names `ols_efo` for mouse, rat and by default), MouseMine adds the mouse strains of the MGI nomenclature with their MGI identifier (e.g. `C57BL/6JSfdAnu-Ikzf1<plstc>`, `MGI:4442929`), which EFO does not list. A MouseMine failure is skipped without breaking the field. Rat and the other organisms are unchanged
 - Bumped schema version to 3.1.4
+- `strain_search`'s `help` says that a strain name copied from an MGI page loses the angle brackets MGI writes around its allele (`C57BL/6JSfdAnu-Ikzf1<plstc>` becomes `...Ikzf1plstc`) and then finds nothing in MouseMine, and what to type instead: the start of the name, the allele nickname or its gene. Checked against MouseMine: `C57BL/6JSfdAnu` (16 strains), `Plastic` (4) and `Ikzf1` (4) find strains, the name without brackets finds none
+- Bumped schema version to 3.1.5
 
 ---
 

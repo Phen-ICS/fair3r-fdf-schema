@@ -1,11 +1,11 @@
 {
   "$schema": "./schema/fdf-contract.schema.json",
   "$id": "https://raw.githubusercontent.com/Phen-ICS/fair3r-fdf-schema/main/fdf_schema.json",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "meta": {
     "title": "Open Science Dataset Registration Wizard",
     "description": "Declarative form configuration. The CKAN runtime implements rendering, validation, API resolution and export behavior.",
-    "changelog": "3.1.4 - Mouse strain search also queries MouseMine (strain names with their MGI identifier), after EFO. 3.1.3 - The ontology or database a field searches is shown as a badge by the consumer (from `source_tag` / `extra_params.ontology`), so it leaves the labels (ROR, ChEBI, EFO, MONDO, uPheno, UBERON, FMA, CL); `source_tag` added to ror, ols_chebi, ols_upheno, ols_ncbitaxon. 3.1.2 - Mouse allele search also queries MouseMine (allele name or nickname, strain name, MGI id), merged after Alliance and skipped when MouseMine is down. 3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
+    "changelog": "3.1.5 - The help of strain_search tells that a strain name pasted from an MGI page, without the angle brackets of its allele, finds nothing, and what to type instead. 3.1.4 - Mouse strain search also queries MouseMine (strain names with their MGI identifier), after EFO. 3.1.3 - The ontology or database a field searches is shown as a badge by the consumer (from `source_tag` / `extra_params.ontology`), so it leaves the labels (ROR, ChEBI, EFO, MONDO, uPheno, UBERON, FMA, CL); `source_tag` added to ror, ols_chebi, ols_upheno, ols_ncbitaxon. 3.1.2 - Mouse allele search also queries MouseMine (allele name or nickname, strain name, MGI id), merged after Alliance and skipped when MouseMine is down. 3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
     "publisher_default": "FAIR3R"
   },
   "apis": {
@@ -1888,7 +1888,7 @@
           "allow_manual": true,
           "required": true,
           "placeholder": "E.g. C57BL/6J, BALB/c, Wistar, Sprague-Dawley…",
-          "help": "Search for genetic background or strain. Required for mouse and rat models. For mouse, MouseMine (MGI) is searched too: mouse strain names with their MGI identifier.",
+          "help": "Search for genetic background or strain. Required for mouse and rat models. For mouse, MouseMine (MGI) is searched too: mouse strain names with their MGI identifier. A full name copied from an MGI page loses the angle brackets MGI writes around the allele and finds nothing: type the start of the name (C57BL/6JSfdAnu), the allele nickname (Plastic) or its gene (Ikzf1).",
           "output": {
             "path": "subjects",
             "mode": "append",
