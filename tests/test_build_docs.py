@@ -78,6 +78,16 @@ class BuildDocsTests(unittest.TestCase):
         self.assertIn('id="dgm-modal"', home)
         self.assertIn('href="diagram.html"', home)
 
+    def test_the_key_figures_lead_to_their_page(self):
+        home = self.pages["index.html"]
+        for href in ("changelog.html", "sections.html", "fields.html", "sources.html"):
+            self.assertRegex(home, rf'<a class="fig" href="{href}"><strong>')
+        schema = load_json(ROOT / "fdf_schema.json")
+        for section in schema["sections"]:
+            self.assertIn(
+                f'id="{section["id"]}"', self.pages["sections.html"], section["id"]
+            )
+
     def test_the_readme_sections_become_pages(self):
         for title in ("Quick start", "Field types reference", "API configuration"):
             self.assertIn(
