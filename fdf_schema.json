@@ -1,11 +1,11 @@
 {
   "$schema": "./schema/fdf-contract.schema.json",
   "$id": "https://raw.githubusercontent.com/Phen-ICS/fair3r-fdf-schema/main/fdf_schema.json",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "meta": {
     "title": "Open Science Dataset Registration Wizard",
     "description": "Declarative form configuration. The CKAN runtime implements rendering, validation, API resolution and export behavior.",
-    "changelog": "3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
+    "changelog": "3.1.2 - Mouse allele search also queries MouseMine (allele name or nickname, strain name, MGI id), merged after Alliance and skipped when MouseMine is down. 3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
     "publisher_default": "FAIR3R"
   },
   "apis": {
@@ -404,6 +404,58 @@
         },
         "detail_fetch": {
           "url": "https://www.alliancegenome.org/api/allele/{{id}}",
+          "extra": {
+            "consequenceType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}",
+            "geneMutationType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}"
+          }
+        }
+      }
+    },
+    "mousemine_allele_search": {
+      "label": "MouseMine Allele Search (Mus musculus)",
+      "source_tag": "MGI",
+      "url": "https://www.mousemine.org/mousemine/service/search",
+      "method": "GET",
+      "query_param": "q",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "depends_on": "gene_search",
+      "extra_params": {
+        "format": "json",
+        "size": "10",
+        "facet_Category": "Allele"
+      },
+      "result_path": "results",
+      "result_limit": 8,
+      "mapper": {
+        "strategy": "array",
+        "label": "{{fields.symbol}}",
+        "sublabel": "{{fields.primaryIdentifier}} \u2022 {{fields.alleleType}}",
+        "id": "https://www.informatics.jax.org/allele/{{fields.primaryIdentifier}}",
+        "scheme": "alleleAccessionId",
+        "xrefs": {
+          "mgi": {
+            "condition": "{{fields.primaryIdentifier}}",
+            "id": "{{fields.primaryIdentifier}}",
+            "label": "MGI",
+            "uri": "https://www.informatics.jax.org/allele/{{fields.primaryIdentifier}}"
+          },
+          "alliance": {
+            "condition": "{{fields.primaryIdentifier}}",
+            "id": "{{fields.primaryIdentifier}}",
+            "label": "Alliance",
+            "uri": "https://www.alliancegenome.org/allele/{{fields.primaryIdentifier}}"
+          }
+        },
+        "extra": {
+          "alleleSymbol": "{{fields.symbol}}",
+          "alleleAccessionId": "{{fields.primaryIdentifier}}",
+          "consequenceType": "{{fields.alleleType}}",
+          "geneMutationType": "{{fields.alleleType}}"
+        },
+        "detail_fetch": {
+          "url": "https://www.alliancegenome.org/api/allele/{{fields.primaryIdentifier}}",
           "extra": {
             "consequenceType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}",
             "geneMutationType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}"
@@ -2041,11 +2093,14 @@
             ]
           },
           "api_fallback": {
+            "10090": [
+              "mousemine_allele_search"
+            ],
             "8364": [
               "ensembl_allele"
             ]
           },
-          "help": "Optional but recommended. For mouse, rat, zebrafish, fruit fly: uses Alliance Genome (MGI/RGD/ZFIN/FlyBase). For C. elegans: type the GENE SYMBOL (e.g. 'nspg-9') in the search box to retrieve WormBase alleles from Alliance Genome. For primates: use the dedicated free-text allele and mutation fields below instead. If selected, it overrides gene precision.",
+          "help": "Optional but recommended. For mouse, rat, zebrafish, fruit fly: uses Alliance Genome (MGI/RGD/ZFIN/FlyBase). For C. elegans: type the GENE SYMBOL (e.g. 'nspg-9') in the search box to retrieve WormBase alleles from Alliance Genome. For primates: use the dedicated free-text allele and mutation fields below instead. If selected, it overrides gene precision. For mouse you can also type the allele name or nickname (e.g. Plastic), a strain name or its MGI id; type the symbol as plain text (e.g. Ikzf1plstc), without ^ or HTML tags.",
           "placeholder": "E.g. Trp53tm1Tyj, MGI:xxxx",
           "output": {
             "path": "subjects",
