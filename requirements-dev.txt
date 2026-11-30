@@ -1,3 +1,4 @@
 # SPDX-FileCopyrightText: 2026 CNRS
 # SPDX-License-Identifier: CECILL-B
 jsonschema==4.26.0
+markdown==3.10.2

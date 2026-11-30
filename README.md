@@ -941,6 +941,22 @@ locally with:
 python tools/generate_diagram.py
 ```
 
+## Documentation site
+
+The developer documentation (this README split into pages, plus reference pages
+generated from `fdf_schema.json`: data sources, fields, organism presets, the
+diagram) is built by `tools/build_docs.py` and published to GitHub Pages by the
+[docs workflow](.github/workflows/docs.yml) on every push to `main` that touches
+it. Build it locally with:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python tools/build_docs.py          # writes _site/, open _site/index.html
+```
+
+Page grouping lives in `GUIDE_GROUPS` at the top of the script; the look is in
+`docs-site/`. A README section not listed there still gets its own page, under "More".
+
 ---
 
 ## Changelog

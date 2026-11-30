@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: 2026 CNRS
+# SPDX-License-Identifier: CECILL-B
+"""The documentation site builds, every internal link resolves, every API has its card."""
+
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.build_docs import build, gh_slug
+from tools.validate_schema import ROOT, load_json
+
+
+class BuildDocsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.site = Path(cls._tmp.name)
+        build(ROOT, cls.site)
+        cls.pages = {
+            f.name: f.read_text(encoding="utf-8") for f in cls.site.glob("*.html")
+        }
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def test_every_internal_link_and_anchor_resolves(self):
+        ids = {
+            name: set(re.findall(r'\sid="([^"]+)"', body))
+            for name, body in self.pages.items()
+        }
+        broken = []
+        for name, body in self.pages.items():
+            for href in re.findall(r'href="([^"]+)"', body):
+                if re.match(r"(https?:|mailto:)", href):
+                    continue
+                page, _, fragment = href.partition("#")
+                page = page or name
+                if page.startswith("assets/"):
+                    if not (self.site / page).exists():
+                        broken.append((name, href))
+                elif page not in ids or (fragment and fragment not in ids[page]):
+                    broken.append((name, href))
+        self.assertEqual(broken, [])
+
+    def test_every_api_has_a_card_and_every_field_a_row(self):
+        schema = load_json(ROOT / "fdf_schema.json")
+        for key in schema["apis"]:
+            self.assertIn(f'id="{key}"', self.pages["sources.html"], key)
+        for section in schema["sections"]:
+            self.assertIn(
+                f'id="{section["id"]}"', self.pages["fields.html"], section["id"]
+            )
+
+    def test_the_readme_sections_become_pages(self):
+        for title in ("Quick start", "Field types reference", "API configuration"):
+            self.assertIn(
+                f"{gh_slug(title)}.html",
+                self.pages["index.html"] + self.pages["quick-start.html"],
+            )
+            self.assertTrue((self.site / f"{gh_slug(title)}.html").exists(), title)
+
+    def test_the_search_index_covers_the_pages(self):
+        self.assertTrue((self.site / "search-index.json").stat().st_size > 1000)
+
+
+if __name__ == "__main__":
+    unittest.main()
