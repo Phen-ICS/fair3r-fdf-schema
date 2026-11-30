@@ -140,12 +140,6 @@ def render_markdown(text: str):
         extension_configs={"toc": {"slugify": gh_slug, "toc_depth": "2-3"}},
     )
     body = md.convert(text)
-    body = re.sub(
-        r'<pre><code class="language-mermaid">(.*?)</code></pre>',
-        r'<pre class="mermaid">\1</pre>',
-        body,
-        flags=re.DOTALL,
-    )
     return body, md.toc_tokens
 
 
@@ -161,16 +155,13 @@ def flatten_toc(tokens, out=None):
 
 
 class Page:
-    def __init__(
-        self, slug, title, group, body, toc=None, source="README.md", mermaid=False
-    ):
+    def __init__(self, slug, title, group, body, toc=None, source="README.md"):
         self.slug = slug
         self.title = plain(title)
         self.group = group
         self.body = body
         self.toc = toc or []
         self.source = source
-        self.mermaid = mermaid
 
     @property
     def href(self):
@@ -215,7 +206,6 @@ def guide_pages(root: Path):
 def doc_pages(root: Path):
     wanted = {
         "release-contract.md": ("release-contract", "Release contract", "Project"),
-        "schema-diagram.md": ("diagram", "Diagram", "Reference"),
     }
     pages = []
     for name, (slug, title, group) in wanted.items():
@@ -226,15 +216,7 @@ def doc_pages(root: Path):
         text = re.sub(r"\A# .*\n", "", text)  # the page title replaces the file's own
         body, tokens = render_markdown(text)
         pages.append(
-            Page(
-                slug,
-                title,
-                group,
-                body,
-                flatten_toc(tokens),
-                f"docs/{name}",
-                "mermaid" in body,
-            )
+            Page(slug, title, group, body, flatten_toc(tokens), f"docs/{name}")
         )
     return pages
 
@@ -270,7 +252,7 @@ def api_tag(api: dict) -> str:
     ontology = (api.get("extra_params") or {}).get("ontology")
     if api.get("source_tag"):
         return api["source_tag"]
-    return str(ontology).split(",")[0].upper() if ontology else ""
+    return str(ontology).split(",")[0].upper() if ontology else api.get("label", "")
 
 
 def walk_fields(fields):
@@ -538,6 +520,143 @@ def routing_table(field, names, schema) -> str:
     )
 
 
+# --- diagram ----------------------------------------------------------------
+
+
+def overview_svg(schema: dict) -> str:
+    """Sections down the left (those another section opens are indented under it), the sources they
+    search on the right, one curve per section-source pair. Laid out here, not by a graph engine:
+    a graph engine stacks 13 sections and 15 sources into an unreadable tangle."""
+    row, node_h, left_w, indent = 58, 46, 300, 34
+    source_x = left_w + 280
+    owner = {}
+    for section in schema["sections"]:
+        for field in walk_fields(section.get("fields")):
+            owner[field["id"]] = section["id"]
+    titles = {s["id"]: plain(s.get("title", s["id"])) for s in schema["sections"]}
+
+    nodes, used_by_section, parent_of = [], {}, {}
+    for i, section in enumerate(schema["sections"]):
+        fields = list(walk_fields(section.get("fields")))
+        tags = []
+        for field in fields:
+            for key in field_api_keys(field):
+                api = schema["apis"].get(key)
+                tag = api_tag(api) if api else ""
+                if tag and tag not in tags:
+                    tags.append(tag)
+        used_by_section[section["id"]] = tags
+        condition = section.get("condition") or {}
+        note = f"{len(fields)} field{'s' if len(fields) != 1 else ''}"
+        if (
+            condition.get("type") == "checkbox_includes"
+            and condition.get("field_id") in owner
+        ):
+            parent_of[section["id"]] = owner[condition["field_id"]]
+            note += f" · opens with {condition.get('value', '')}"
+        elif condition.get("type") == "organism_trigger" and "organism_choice" in owner:
+            parent_of[section["id"]] = owner["organism_choice"]
+            note += " · opens with the organism"
+        accent = (section.get("display_mapping") or {}).get("accent_color") or "#718096"
+        nodes.append(
+            {
+                "id": section["id"],
+                "y": i * row,
+                "accent": accent,
+                "label": f"{section.get('icon', '')} {titles[section['id']]}".strip(),
+                "note": note,
+            }
+        )
+    y_of = {n["id"]: n["y"] + node_h / 2 for n in nodes}
+
+    # sources, ordered by where their sections are, so the curves cross as little as possible
+    by_tag = {}
+    for sid, tags in used_by_section.items():
+        for tag in tags:
+            by_tag.setdefault(tag, []).append(y_of[sid])
+    order = sorted(by_tag, key=lambda t: (sum(by_tag[t]) / len(by_tag[t]), t))
+    pitch = 34
+    total_h = max(len(nodes) * row, len(order) * pitch)
+    src_y = {
+        t: (total_h - len(order) * pitch) / 2 + i * pitch + pitch / 2
+        for i, t in enumerate(order)
+    }
+
+    width = source_x + 190
+    pad = 20
+    out = [
+        (
+            f'<svg xmlns="http://www.w3.org/2000/svg" class="dgm-svg" '
+            f'viewBox="0 0 {width + 2 * pad} {total_h + 2 * pad}" '
+            f'width="{width + 2 * pad}" height="{total_h + 2 * pad}" '
+            'font-family="Helvetica Neue, Helvetica, Arial, sans-serif">'
+            f'<g transform="translate({pad} {pad})">'
+        )
+    ]
+    out.append('<g class="dgm-edges">')
+    for sid, tags in used_by_section.items():
+        x1 = left_w
+        for tag in tags:
+            x2 = source_x
+            y1, y2 = y_of[sid], src_y[tag]
+            out.append(
+                f'<path class="dgm-edge" data-from="{esc(sid)}" data-to="{esc(tag)}" fill="none" '
+                f'd="M{x1} {y1} C{x1 + 110} {y1} {x2 - 110} {y2} {x2} {y2}"/>'
+            )
+    out.append("</g>")
+    # "opens" connectors: a dashed rail under the parent, a tick to each section it opens
+    out.append('<g class="dgm-rails">')
+    for parent in dict.fromkeys(parent_of.values()):
+        children = [n for n in nodes if parent_of.get(n["id"]) == parent]
+        top = next(n for n in nodes if n["id"] == parent)["y"] + node_h
+        out.append(f'<path d="M14 {top} V{y_of[children[-1]["id"]]}"/>')
+        for child in children:
+            out.append(f'<path d="M14 {y_of[child["id"]]} H{indent}"/>')
+    out.append("</g>")
+    for node in nodes:
+        x = indent if node["id"] in parent_of else 0
+        w = left_w - x
+        out.append(
+            f'<g class="dgm-node" data-id="{esc(node["id"])}"><rect x="{x}" y="{node["y"]}" width="{w}" '
+            f'height="{node_h}" rx="8" fill="#fff" stroke="#d8dee4"/>'
+            f'<rect x="{x}" y="{node["y"]}" width="6" height="{node_h}" rx="3" fill="{esc(node["accent"])}"/>'
+            f'<text x="{x + 18}" y="{node["y"] + 20}" font-size="13" font-weight="700" fill="#1f2933">{esc(node["label"])}</text>'
+            f'<text x="{x + 18}" y="{node["y"] + 36}" font-size="11" fill="#6b7785">{esc(node["note"])}</text></g>'
+        )
+    for tag in order:
+        bg, fg = tag_color(tag, schema)
+        w = 22 + 7.4 * len(tag)
+        y = src_y[tag]
+        out.append(
+            f'<g class="dgm-node" data-id="{esc(tag)}"><rect x="{source_x}" y="{y - 12}" width="{w:.0f}" height="24" '
+            f'rx="12" fill="{bg}" stroke="{fg}"/><text x="{source_x + w / 2:.0f}" y="{y + 4}" font-size="12" '
+            f'font-weight="700" text-anchor="middle" fill="{fg}">{esc(tag)}</text></g>'
+        )
+    out.append("</g></svg>")
+    return "".join(out)
+
+
+def diagram_page(schema: dict) -> Page:
+    body = (
+        "<p>How the form is put together: the sections of the form on the left (border in the "
+        "section's own color; an indented section is opened by the one above it) and the data sources "
+        "their fields search on the right, with the same badges as in the form. Hover a section or a "
+        "source to follow its links; drag to move, <kbd>Ctrl</kbd> + wheel or the buttons to zoom. "
+        "Generated from <code>fdf_schema.json</code>.</p>"
+        '<div class="dgm" data-diagram><div class="dgm-bar"><span class="dgm-title">Sections and sources</span>'
+        '<div class="dgm-tools"><button type="button" data-act="out" title="Zoom out">−</button>'
+        '<button type="button" data-act="in" title="Zoom in">+</button>'
+        '<button type="button" data-act="fit">Fit</button>'
+        '<button type="button" data-act="full" title="Full screen">⛶ Full screen</button></div></div>'
+        f'<div class="dgm-views"><div class="dgm-view" data-name="overview" data-fit="contain">'
+        f'<div class="dgm-stage">{overview_svg(schema)}</div></div></div></div>'
+        '<p class="muted">Every field with its type and sources is on the <a href="fields.html">Fields</a> '
+        "page; the same schema as a Mermaid chart (drawn by GitHub) is "
+        f'<a href="{REPO_URL}/blob/main/docs/schema-diagram.md">docs/schema-diagram.md</a>.</p>'
+    )
+    return Page("diagram", "Diagram", "Reference", body, [], "fdf_schema.json")
+
+
 # --- links, navigation, template -------------------------------------------------
 
 
@@ -581,6 +700,7 @@ def build(root: Path, out: Path) -> None:
     intro, guide = guide_pages(root)
     pages = [*guide, *doc_pages(root)]
     pages += [sources_page(schema), fields_page(schema), organisms_page(schema)]
+    pages.append(diagram_page(schema))
     slugs = [p.slug for p in pages]
     assert len(slugs) == len(set(slugs)), f"duplicate page slugs: {slugs}"
 
@@ -659,11 +779,7 @@ def build(root: Path, out: Path) -> None:
             sidebar=sidebar(page.slug),
             toc=toc_html(page),
             content=content,
-            scripts=(
-                '<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>'
-                if page.mermaid
-                else ""
-            ),
+            scripts="",
         )
         index.append(
             {

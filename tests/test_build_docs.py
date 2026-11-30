@@ -63,6 +63,15 @@ class BuildDocsTests(unittest.TestCase):
         self.assertEqual(len(tags), len(set(tags)), tags)
         self.assertIn("organisms.html#routing-allele_search", row)
 
+    def test_the_diagram_has_every_section_and_every_source_badge(self):
+        schema = load_json(ROOT / "fdf_schema.json")
+        page = self.pages["diagram.html"]
+        for section in schema["sections"]:
+            self.assertIn(f'data-id="{section["id"]}"', page, section["id"])
+        for tag in ("ROR", "Alliance", "MouseMine", "MONDO"):
+            self.assertIn(f'data-id="{tag}"', page, tag)
+        self.assertNotIn("mermaid", page.lower().replace("a mermaid chart", ""))
+
     def test_the_readme_sections_become_pages(self):
         for title in ("Quick start", "Field types reference", "API configuration"):
             self.assertIn(
