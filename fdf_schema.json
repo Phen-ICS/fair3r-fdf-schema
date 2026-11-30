@@ -413,7 +413,7 @@
     },
     "mousemine_allele_search": {
       "label": "MouseMine Allele Search (Mus musculus)",
-      "source_tag": "MGI",
+      "source_tag": "MouseMine",
       "url": "https://www.mousemine.org/mousemine/service/search",
       "method": "GET",
       "query_param": "q",
