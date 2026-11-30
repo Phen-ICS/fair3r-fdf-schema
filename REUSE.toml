@@ -17,3 +17,8 @@ SPDX-License-Identifier = "CECILL-B"
 path = ["schema/**", "tests/fixtures/**"]
 SPDX-FileCopyrightText = "2026 CNRS"
 SPDX-License-Identifier = "CECILL-B"
+
+[[annotations]]
+path = ["docs-site/template.html"]
+SPDX-FileCopyrightText = "2026 CNRS"
+SPDX-License-Identifier = "CECILL-B"
