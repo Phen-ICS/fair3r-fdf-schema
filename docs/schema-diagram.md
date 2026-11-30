@@ -104,6 +104,7 @@ flowchart TB
         f_anatomy_anat_search("anat_search<br/>type: api_search<br/>api: UBERON (OLS4)<br/>ontology: UBERON<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_anatomy_source_tissue_search("source_tissue_search<br/>type: api_search<br/>api: FMA (OLS4)<br/>ontology: FMA<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_anatomy_source_cell_type_search("source_cell_type_search<br/>type: api_search<br/>api: Cell Ontology (OLS4)<br/>ontology: CL<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
+        f_anatomy_biobank_search("biobank_search<br/>type: api_search<br/>api: ROR<br/>ontology: Biobank"):::apiField
         style sec_anatomy fill:#15803d1a,stroke:#15803d,stroke-width:2px
     end
     f_title_publication_year ~~~ f_title_resource_type
@@ -153,6 +154,7 @@ flowchart TB
     f_disease_phenotype_search ~~~ f_anatomy_anat_search
     f_anatomy_anat_search ~~~ f_anatomy_source_tissue_search
     f_anatomy_source_tissue_search ~~~ f_anatomy_source_cell_type_search
+    f_anatomy_source_cell_type_search ~~~ f_anatomy_biobank_search
     f_genes_gene_search -.->|enables| f_genes_allele_search
     f_genes_allele_search -.->|pushes to| f_genes_mutationType_display
     f_genes_genetic_background -.->|triggers| f_genes_xenopus_line_type
