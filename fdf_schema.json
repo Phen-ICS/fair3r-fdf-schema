@@ -1,11 +1,11 @@
 {
   "$schema": "./schema/fdf-contract.schema.json",
   "$id": "https://raw.githubusercontent.com/Phen-ICS/fair3r-fdf-schema/main/fdf_schema.json",
-  "version": "3.1.1",
+  "version": "3.1.3",
   "meta": {
     "title": "Open Science Dataset Registration Wizard",
     "description": "Declarative form configuration. The CKAN runtime implements rendering, validation, API resolution and export behavior.",
-    "changelog": "3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet; new Biobank / Source Institution (ROR) field under Tissue/Organ of Interest. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
+    "changelog": "3.1.3 - The ontology or database a field searches is shown as a badge by the consumer (from `source_tag` / `extra_params.ontology`), so it leaves the labels (ROR, ChEBI, EFO, MONDO, uPheno, UBERON, FMA, CL); `source_tag` added to ror, ols_chebi, ols_upheno, ols_ncbitaxon. 3.1.2 - Mouse allele search also queries MouseMine (allele name or nickname, strain name, MGI id), merged after Alliance and skipped when MouseMine is down. 3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
     "publisher_default": "FAIR3R"
   },
   "apis": {
@@ -28,6 +28,7 @@
     },
     "ror": {
       "label": "ROR",
+      "source_tag": "ROR",
       "url": "https://api.ror.org/organizations",
       "query_param": "query",
       "result_path": "items",
@@ -42,6 +43,7 @@
     },
     "ols_ncbitaxon": {
       "label": "NCBI Taxonomy (OLS4)",
+      "source_tag": "NCBITaxon",
       "url": "https://www.ebi.ac.uk/ols4/api/select",
       "query_param": "q",
       "extra_params": {
@@ -94,6 +96,7 @@
     },
     "ols_chebi": {
       "label": "ChEBI",
+      "source_tag": "ChEBI",
       "url": "https://www.ebi.ac.uk/chebi/backend/api/public/es_search/",
       "query_param": "term",
       "extra_params": {
@@ -111,6 +114,7 @@
     },
     "ols_upheno": {
       "label": "uPheno (OLS4)",
+      "source_tag": "uPheno",
       "url": "https://www.ebi.ac.uk/ols4/api/select",
       "query_param": "q",
       "extra_params": {
@@ -404,6 +408,58 @@
         },
         "detail_fetch": {
           "url": "https://www.alliancegenome.org/api/allele/{{id}}",
+          "extra": {
+            "consequenceType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}",
+            "geneMutationType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}"
+          }
+        }
+      }
+    },
+    "mousemine_allele_search": {
+      "label": "MouseMine Allele Search (Mus musculus)",
+      "source_tag": "MouseMine",
+      "url": "https://www.mousemine.org/mousemine/service/search",
+      "method": "GET",
+      "query_param": "q",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "depends_on": "gene_search",
+      "extra_params": {
+        "format": "json",
+        "size": "10",
+        "facet_Category": "Allele"
+      },
+      "result_path": "results",
+      "result_limit": 8,
+      "mapper": {
+        "strategy": "array",
+        "label": "{{fields.symbol}}",
+        "sublabel": "{{fields.primaryIdentifier}} \u2022 {{fields.alleleType}}",
+        "id": "https://www.informatics.jax.org/allele/{{fields.primaryIdentifier}}",
+        "scheme": "alleleAccessionId",
+        "xrefs": {
+          "mgi": {
+            "condition": "{{fields.primaryIdentifier}}",
+            "id": "{{fields.primaryIdentifier}}",
+            "label": "MGI",
+            "uri": "https://www.informatics.jax.org/allele/{{fields.primaryIdentifier}}"
+          },
+          "alliance": {
+            "condition": "{{fields.primaryIdentifier}}",
+            "id": "{{fields.primaryIdentifier}}",
+            "label": "Alliance",
+            "uri": "https://www.alliancegenome.org/allele/{{fields.primaryIdentifier}}"
+          }
+        },
+        "extra": {
+          "alleleSymbol": "{{fields.symbol}}",
+          "alleleAccessionId": "{{fields.primaryIdentifier}}",
+          "consequenceType": "{{fields.alleleType}}",
+          "geneMutationType": "{{fields.alleleType}}"
+        },
+        "detail_fetch": {
+          "url": "https://www.alliancegenome.org/api/allele/{{fields.primaryIdentifier}}",
           "extra": {
             "consequenceType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}",
             "geneMutationType": "{{allele.relatedNotes.[?noteType.name=mutation_description].freeText}}"
@@ -1197,7 +1253,7 @@
         },
         {
           "id": "publisher_ror",
-          "label": "Search Publisher (ROR)",
+          "label": "Search Publisher",
           "type": "api_search",
           "api": "ror",
           "allow_manual": false,
@@ -1324,7 +1380,7 @@
         },
         {
           "id": "organization_ror",
-          "label": "Search Organization (ROR)",
+          "label": "Search Organization",
           "type": "api_search",
           "api": "ror",
           "allow_manual": false,
@@ -1378,7 +1434,7 @@
         },
         {
           "id": "affiliation",
-          "label": "Affiliation (ROR)",
+          "label": "Affiliation",
           "type": "api_search",
           "api": "ror",
           "allow_manual": true,
@@ -1597,7 +1653,7 @@
         },
         {
           "id": "organization_ror",
-          "label": "Search Organization (ROR)",
+          "label": "Search Organization",
           "type": "api_search",
           "api": "ror",
           "allow_manual": false,
@@ -1651,7 +1707,7 @@
         },
         {
           "id": "affiliation",
-          "label": "Affiliation (ROR)",
+          "label": "Affiliation",
           "type": "api_search",
           "api": "ror",
           "allow_manual": true,
@@ -1734,6 +1790,26 @@
               "schemeURI": "http://purl.obolibrary.org/obo/"
             }
           }
+        },
+        {
+          "id": "modelbank_search",
+          "label": "Model Bank / Source Institution",
+          "type": "api_search",
+          "api": "ror",
+          "allow_manual": true,
+          "required": false,
+          "help": "Optional. If the model is banked or cryopreserved, search for the holding institution here, so datasets from the same source can be found together.",
+          "placeholder": "Search ROR registry…",
+          "output": {
+            "path": "subjects",
+            "mode": "append_if",
+            "tpl": {
+              "subject": "$label",
+              "subjectScheme": "ModelBank",
+              "valueURI": "$id"
+            },
+            "also_description": true
+          }
         }
       ],
       "display_mapping": {
@@ -1743,12 +1819,14 @@
         "filter": {
           "subjectScheme": [
             "NCBITaxon",
-            "PATO"
+            "PATO",
+            "ModelBank"
           ]
         },
         "labels": {
           "NCBITaxon": "Species",
-          "PATO": "Sex"
+          "PATO": "Sex",
+          "ModelBank": "Model Bank / Source Institution"
         },
         "accent_color": "#2f855a",
         "display_type": "composite"
@@ -2019,11 +2097,14 @@
             ]
           },
           "api_fallback": {
+            "10090": [
+              "mousemine_allele_search"
+            ],
             "8364": [
               "ensembl_allele"
             ]
           },
-          "help": "Optional but recommended. For mouse, rat, zebrafish, fruit fly: uses Alliance Genome (MGI/RGD/ZFIN/FlyBase). For C. elegans: type the GENE SYMBOL (e.g. 'nspg-9') in the search box to retrieve WormBase alleles from Alliance Genome. For primates: use the dedicated free-text allele and mutation fields below instead. If selected, it overrides gene precision.",
+          "help": "Optional but recommended. For mouse, rat, zebrafish, fruit fly: uses Alliance Genome (MGI/RGD/ZFIN/FlyBase). For C. elegans: type the GENE SYMBOL (e.g. 'nspg-9') in the search box to retrieve WormBase alleles from Alliance Genome. For primates: use the dedicated free-text allele and mutation fields below instead. If selected, it overrides gene precision. For mouse you can also type the allele name or nickname (e.g. Plastic), a strain name or its MGI id; type the symbol as plain text (e.g. Ikzf1plstc), without ^ or HTML tags.",
           "placeholder": "E.g. Trp53tm1Tyj, MGI:xxxx",
           "output": {
             "path": "subjects",
@@ -2231,7 +2312,7 @@
       "fields": [
         {
           "id": "chem_search",
-          "label": "Molecule (ChEBI)",
+          "label": "Molecule",
           "type": "api_search",
           "api": "ols_chebi",
           "allow_manual": true,
@@ -2321,7 +2402,7 @@
       "fields": [
         {
           "id": "diet_search",
-          "label": "Diet (EFO)",
+          "label": "Diet",
           "type": "api_search",
           "api": "ols_efo_diet",
           "allow_manual": true,
@@ -2371,7 +2452,7 @@
       "fields": [
         {
           "id": "disease_search",
-          "label": "Modeled Disease (MONDO)",
+          "label": "Modeled Disease",
           "type": "api_search",
           "api": "ols_mondo",
           "xref_concept": "Disease",
@@ -2425,7 +2506,7 @@
         },
         {
           "id": "phenotype_search",
-          "label": "Observed Phenotypes in Model Organism (uPheno)",
+          "label": "Observed Phenotypes in Model Organism",
           "type": "api_search",
           "api": "ols_upheno",
           "allow_manual": true,
@@ -2481,7 +2562,7 @@
       "fields": [
         {
           "id": "anat_search",
-          "label": "Tissue or Organ (UBERON)",
+          "label": "Tissue or Organ",
           "type": "api_search",
           "api": "ols_uberon",
           "allow_manual": true,
@@ -2501,7 +2582,7 @@
         },
         {
           "id": "source_tissue_search",
-          "label": "Source Tissue (FMA)",
+          "label": "Source Tissue",
           "type": "api_search",
           "api": "ols_fma",
           "allow_manual": true,
@@ -2521,7 +2602,7 @@
         },
         {
           "id": "source_cell_type_search",
-          "label": "Source Cell Type (CL)",
+          "label": "Source Cell Type",
           "type": "api_search",
           "api": "ols_cl",
           "allow_manual": true,
@@ -2538,26 +2619,6 @@
             },
             "also_description": true
           }
-        },
-        {
-          "id": "biobank_search",
-          "label": "Biobank / Source Institution (ROR)",
-          "type": "api_search",
-          "api": "ror",
-          "allow_manual": true,
-          "required": false,
-          "help": "Optional. If the material comes from a biobank or cryopreserved stock, search for the holding institution here, so datasets from the same source can be found together.",
-          "placeholder": "Search ROR registry…",
-          "output": {
-            "path": "subjects",
-            "mode": "append_if",
-            "tpl": {
-              "subject": "$label",
-              "subjectScheme": "Biobank",
-              "valueURI": "$id"
-            },
-            "also_description": true
-          }
         }
       ],
       "display_mapping": {
@@ -2568,15 +2629,13 @@
           "subjectScheme": [
             "UBERON",
             "FMA",
-            "CL",
-            "Biobank"
+            "CL"
           ]
         },
         "labels": {
           "UBERON": "Tissue / Organ",
           "FMA": "Source Tissue",
-          "CL": "Source Cell Type",
-          "Biobank": "Biobank / Source Institution"
+          "CL": "Source Cell Type"
         },
         "accent_color": "#15803d",
         "display_type": "composite"

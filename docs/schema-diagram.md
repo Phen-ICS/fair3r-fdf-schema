@@ -54,6 +54,7 @@ flowchart TB
         direction TB
         f_organism_organism_choice("organism_choice<br/>type: preset_or_search<br/>api: NCBI Taxonomy (OLS4)<br/>ontology: NCBITaxon<br/>uri: http://purl.obolibrary.org/obo/<br/>vocab: organism_presets"):::apiField
         f_organism_sex("sex<br/>type: preset_or_search<br/>api: PATO (OLS4)<br/>ontology: PATO<br/>uri: http://purl.obolibrary.org/obo/<br/>vocab: sex_presets"):::apiField
+        f_organism_modelbank_search("modelbank_search<br/>type: api_search<br/>api: ROR<br/>ontology: ModelBank"):::apiField
         style sec_organism fill:#2f855a1a,stroke:#2f855a,stroke-width:2px
     end
     subgraph sec_strain["Genetic Background / Strain"]
@@ -72,7 +73,7 @@ flowchart TB
         f_genes_gene_search("gene_search<br/>type: api_search<br/>api: MyGene.info<br/>ontology: geneAccessionId<br/>uri: https://identifiers.org/ncbigene:"):::apiField
         f_genes_transgene_origin_species("transgene_origin_species<br/>type: api_search<br/>api: NCBI Taxonomy (OLS4)<br/>ontology: TransgeneOrigin<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_genes_gene_chromosome_location("gene_chromosome_location<br/>type: text<br/>ontology: geneChromosomeLocation"):::plainField
-        f_genes_allele_search("allele_search<br/>type: api_search<br/>api: Ensembl Allele / Alliance Genome Allele Search (Mus musculus) / Rat Genome Allele Search / Alliance Genome Allele Search (Danio rerio) / Alliance Genome Allele Search (Drosophila melanogaster) / Alliance Genome Allele Search (Caenorhabditis elegans) / Alliance Genome Variant Search<br/>ontology: alleleAccessionId<br/>uri: https://identifiers.org/ensembl:"):::apiField
+        f_genes_allele_search("allele_search<br/>type: api_search<br/>api: Ensembl Allele / Alliance Genome Allele Search (Mus musculus) / Rat Genome Allele Search / Alliance Genome Allele Search (Danio rerio) / Alliance Genome Allele Search (Drosophila melanogaster) / Alliance Genome Allele Search (Caenorhabditis elegans) / Alliance Genome Variant Search / MouseMine Allele Search (Mus musculus)<br/>ontology: alleleAccessionId<br/>uri: https://identifiers.org/ensembl:"):::apiField
         f_genes_allele_identifier_free("allele_identifier_free<br/>type: text<br/>ontology: alleleAccessionId"):::plainField
         f_genes_genetic_background("genetic_background<br/>type: text<br/>ontology: xenopusStrainLine"):::plainField
         f_genes_xenopus_line_type("xenopus_line_type<br/>type: preset_or_search<br/>ontology: lineType<br/>vocab: xenbase_line_types"):::plainField
@@ -104,7 +105,6 @@ flowchart TB
         f_anatomy_anat_search("anat_search<br/>type: api_search<br/>api: UBERON (OLS4)<br/>ontology: UBERON<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_anatomy_source_tissue_search("source_tissue_search<br/>type: api_search<br/>api: FMA (OLS4)<br/>ontology: FMA<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         f_anatomy_source_cell_type_search("source_cell_type_search<br/>type: api_search<br/>api: Cell Ontology (OLS4)<br/>ontology: CL<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
-        f_anatomy_biobank_search("biobank_search<br/>type: api_search<br/>api: ROR<br/>ontology: Biobank"):::apiField
         style sec_anatomy fill:#15803d1a,stroke:#15803d,stroke-width:2px
     end
     f_title_publication_year ~~~ f_title_resource_type
@@ -132,7 +132,8 @@ flowchart TB
     f_contributors_orcid ~~~ f_contributors_affiliation
     f_contributors_affiliation ~~~ f_organism_organism_choice
     f_organism_organism_choice ~~~ f_organism_sex
-    f_organism_sex ~~~ f_strain_strain_search
+    f_organism_sex ~~~ f_organism_modelbank_search
+    f_organism_modelbank_search ~~~ f_strain_strain_search
     f_strain_strain_search ~~~ f_interventions_intervention_types
     f_interventions_intervention_types ~~~ f_genes_cross_species_gene
     f_genes_cross_species_gene ~~~ f_genes_gene_search
@@ -154,7 +155,6 @@ flowchart TB
     f_disease_phenotype_search ~~~ f_anatomy_anat_search
     f_anatomy_anat_search ~~~ f_anatomy_source_tissue_search
     f_anatomy_source_tissue_search ~~~ f_anatomy_source_cell_type_search
-    f_anatomy_source_cell_type_search ~~~ f_anatomy_biobank_search
     f_genes_gene_search -.->|enables| f_genes_allele_search
     f_genes_allele_search -.->|pushes to| f_genes_mutationType_display
     f_genes_genetic_background -.->|triggers| f_genes_xenopus_line_type

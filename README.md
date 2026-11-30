@@ -1031,8 +1031,13 @@ Add an entry here for each significant schema change:
 
 ## [2026-11-30]
 - Limited `sections.disease.disease_search`'s (MONDO) cross-references to `DOID`, `OMIM`, `ORPHANET` and `MESH` (all named in the consortium's decision): removed `NCIT`, `UMLS` and `SCTID` from `xref_catalog` (the only thing that was surfacing them — the mapper/detail_fetch config is unchanged), per the consortium's decision that a handful of well-known disease databases is enough for resilience, not every cross-reference Mondo happens to carry. Checked live that Mondo's `database_cross_reference` list is alphabetical by prefix, not ranked by importance, so a numeric "first N" truncation was ruled out — it would often drop `OMIM`/`Orphanet` instead of the intended databases
-- Added `biobank_search` ("Biobank / Source Institution", new `ror` API search, optional) to `sections.anatomy`, so a dataset can record the institution holding a cryopreserved sample or cell line and later be searched by source institution
+- Added `modelbank_search` ("Model Bank / Source Institution", `ror` API search, optional) to `sections.organism` (Biological Model, always shown, not gated behind an intervention type), so a dataset can record the institution holding a cryopreserved sample or cell line and later be searched by source institution
 - Bumped schema version to 3.1.1
+- Added the `mousemine_allele_search` API (MouseMine keyword search, `facet_Category=Allele`) and set it as `allele_search`'s `api_fallback` for mouse (10090): results of Alliance come first, MouseMine adds the alleles Alliance cannot find (allele name or nickname such as "Plastic", a strain name, a strain or allele MGI id), alleles already listed are not repeated (same `id`), and a MouseMine failure is skipped without breaking the field. MouseMine had been removed in 2026-08 while it was down; it is only a complement to Alliance now
+- `allele_search`'s `help` says what the mouse search accepts and that `^` and HTML tags must not be typed
+- Bumped schema version to 3.1.2
+- The ontology or database a field searches is no longer written in its label (`Modeled Disease (MONDO)` becomes `Modeled Disease`): the form shows it as a colored badge at the right of the title, from the field's APIs (`source_tag`, else the upper-cased `extra_params.ontology`). A field with several sources (several APIs for an organism, or an API over several ontologies such as `ols_so`'s `so,ncit`) shows one switchable badge per source. Added `source_tag` to `ror` (ROR), `ols_chebi` (ChEBI), `ols_upheno` (uPheno) and `ols_ncbitaxon` (NCBITaxon), whose upper-cased ontology would not be their name. Fixed the French label of `chem_search`, which was the one of another field
+- Bumped schema version to 3.1.3
 
 ---
 
