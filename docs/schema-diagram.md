@@ -59,7 +59,7 @@ flowchart TB
     end
     subgraph sec_strain["Genetic Background / Strain"]
         direction TB
-        f_strain_strain_search("strain_search<br/>type: api_search<br/>api: EFO (OLS4)<br/>ontology: speciesBackground<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
+        f_strain_strain_search("strain_search<br/>type: api_search<br/>api: EFO (OLS4) / MouseMine Strain Search (Mus musculus)<br/>ontology: speciesBackground<br/>uri: http://purl.obolibrary.org/obo/"):::apiField
         style sec_strain fill:#7180961a,stroke:#718096,stroke-width:2px
     end
     subgraph sec_interventions["Experimental Interventions"]
