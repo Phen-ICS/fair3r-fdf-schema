@@ -53,6 +53,16 @@ class BuildDocsTests(unittest.TestCase):
                 f'id="{section["id"]}"', self.pages["fields.html"], section["id"]
             )
 
+    def test_a_field_lists_each_source_once(self):
+        row = re.search(
+            r'<tr id="genes-allele_search">.*?</tr>',
+            self.pages["fields.html"],
+            re.DOTALL,
+        ).group(0)
+        tags = re.findall(r'class="chip"[^>]*>([^<]+)</a>', row)
+        self.assertEqual(len(tags), len(set(tags)), tags)
+        self.assertIn("organisms.html#routing-allele_search", row)
+
     def test_the_readme_sections_become_pages(self):
         for title in ("Quick start", "Field types reference", "API configuration"):
             self.assertIn(

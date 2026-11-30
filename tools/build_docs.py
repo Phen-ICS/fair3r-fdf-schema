@@ -440,11 +440,17 @@ def fields_page(schema: dict) -> Page:
 
 
 def field_row(section, field, schema) -> str:
-    chips = []
+    chips, seen = [], set()
     for key in field_api_keys(field):
         api = schema["apis"].get(key)
-        if api and api_tag(api):
-            chips.append(chip(api_tag(api), schema, f"sources.html#{key}"))
+        tag = api_tag(api) if api else ""
+        if tag and tag not in seen:  # one badge per source, not one per organism rule
+            seen.add(tag)
+            chips.append(chip(tag, schema, f"sources.html#{key}"))
+    if field.get("api_by_taxon"):
+        chips.append(
+            f'<br><small><a href="organisms.html#routing-{esc(field["id"])}">which one, by organism</a></small>'
+        )
     required = (
         ' <span class="req" title="Required">*</span>' if field.get("required") else ""
     )
