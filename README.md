@@ -1031,7 +1031,7 @@ Add an entry here for each significant schema change:
 
 ## [2026-11-30]
 - Limited `sections.disease.disease_search`'s (MONDO) cross-references to `DOID`, `OMIM`, `ORPHANET` and `MESH` (all named in the consortium's decision): removed `NCIT`, `UMLS` and `SCTID` from `xref_catalog` (the only thing that was surfacing them — the mapper/detail_fetch config is unchanged), per the consortium's decision that a handful of well-known disease databases is enough for resilience, not every cross-reference Mondo happens to carry. Checked live that Mondo's `database_cross_reference` list is alphabetical by prefix, not ranked by importance, so a numeric "first N" truncation was ruled out — it would often drop `OMIM`/`Orphanet` instead of the intended databases
-- Added `biobank_search` ("Biobank / Source Institution", `ror` API search, optional) to `sections.organism` (Biological Model, always shown, not gated behind an intervention type), so a dataset can record the institution holding a cryopreserved sample or cell line and later be searched by source institution
+- Added `modelbank_search` ("Model Bank / Source Institution", `ror` API search, optional) to `sections.organism` (Biological Model, always shown, not gated behind an intervention type), so a dataset can record the institution holding a cryopreserved sample or cell line and later be searched by source institution
 - Bumped schema version to 3.1.1
 
 ---

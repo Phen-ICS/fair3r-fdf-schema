@@ -5,7 +5,7 @@
   "meta": {
     "title": "Open Science Dataset Registration Wizard",
     "description": "Declarative form configuration. The CKAN runtime implements rendering, validation, API resolution and export behavior.",
-    "changelog": "3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet; new Biobank / Source Institution (ROR) field under Tissue/Organ of Interest. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
+    "changelog": "3.1.1 - Disease (MONDO) cross-references limited to DOID/OMIM/Orphanet/MeSH; new Model Bank / Source Institution (ROR) field under Biological Model. 3.1.0 - Mutation type (SO/NCIT), disease source, source tissue and cell type; the contract accepts xref_from_extra_array and a blank select option. 3.0.9 - Validate the FDF contract; clarify sex semantics; preserve free-text subjects without fabricated URIs.",
     "publisher_default": "FAIR3R"
   },
   "apis": {
@@ -1736,20 +1736,20 @@
           }
         },
         {
-          "id": "biobank_search",
-          "label": "Biobank / Source Institution (ROR)",
+          "id": "modelbank_search",
+          "label": "Model Bank / Source Institution (ROR)",
           "type": "api_search",
           "api": "ror",
           "allow_manual": true,
           "required": false,
-          "help": "Optional. If the material comes from a biobank or cryopreserved stock, search for the holding institution here, so datasets from the same source can be found together.",
+          "help": "Optional. If the material comes from a model bank, biobank or cryopreserved stock, search for the holding institution here, so datasets from the same source can be found together.",
           "placeholder": "Search ROR registry…",
           "output": {
             "path": "subjects",
             "mode": "append_if",
             "tpl": {
               "subject": "$label",
-              "subjectScheme": "Biobank",
+              "subjectScheme": "ModelBank",
               "valueURI": "$id"
             },
             "also_description": true
@@ -1764,13 +1764,13 @@
           "subjectScheme": [
             "NCBITaxon",
             "PATO",
-            "Biobank"
+            "ModelBank"
           ]
         },
         "labels": {
           "NCBITaxon": "Species",
           "PATO": "Sex",
-          "Biobank": "Biobank / Source Institution"
+          "ModelBank": "Model Bank / Source Institution"
         },
         "accent_color": "#2f855a",
         "display_type": "composite"

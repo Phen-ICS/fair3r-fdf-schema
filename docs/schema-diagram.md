@@ -54,7 +54,7 @@ flowchart TB
         direction TB
         f_organism_organism_choice("organism_choice<br/>type: preset_or_search<br/>api: NCBI Taxonomy (OLS4)<br/>ontology: NCBITaxon<br/>uri: http://purl.obolibrary.org/obo/<br/>vocab: organism_presets"):::apiField
         f_organism_sex("sex<br/>type: preset_or_search<br/>api: PATO (OLS4)<br/>ontology: PATO<br/>uri: http://purl.obolibrary.org/obo/<br/>vocab: sex_presets"):::apiField
-        f_organism_biobank_search("biobank_search<br/>type: api_search<br/>api: ROR<br/>ontology: Biobank"):::apiField
+        f_organism_modelbank_search("modelbank_search<br/>type: api_search<br/>api: ROR<br/>ontology: ModelBank"):::apiField
         style sec_organism fill:#2f855a1a,stroke:#2f855a,stroke-width:2px
     end
     subgraph sec_strain["Genetic Background / Strain"]
@@ -132,8 +132,8 @@ flowchart TB
     f_contributors_orcid ~~~ f_contributors_affiliation
     f_contributors_affiliation ~~~ f_organism_organism_choice
     f_organism_organism_choice ~~~ f_organism_sex
-    f_organism_sex ~~~ f_organism_biobank_search
-    f_organism_biobank_search ~~~ f_strain_strain_search
+    f_organism_sex ~~~ f_organism_modelbank_search
+    f_organism_modelbank_search ~~~ f_strain_strain_search
     f_strain_strain_search ~~~ f_interventions_intervention_types
     f_interventions_intervention_types ~~~ f_genes_cross_species_gene
     f_genes_cross_species_gene ~~~ f_genes_gene_search
