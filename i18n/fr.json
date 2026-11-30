@@ -1,5 +1,5 @@
 {
-  "version": "3.1.0",
+  "version": "3.1.1",
   "locale": "fr",
   "strings": {
     "apis.alliance_allele_search_cel.label": "Recherche d'allèles Alliance Genome (Caenorhabditis elegans)",
@@ -24,12 +24,16 @@
     "apis.orcid.label": "ORCID",
     "apis.ror.label": "ROR",
     "meta.title": "Assistant d'enregistrement de jeux de données en science ouverte",
+    "sections.anatomy.display_mapping.labels.Biobank": "Biobanque / Établissement source",
     "sections.anatomy.display_mapping.labels.CL": "Type cellulaire source",
     "sections.anatomy.display_mapping.labels.FMA": "Tissu source",
     "sections.anatomy.display_mapping.labels.UBERON": "Tissu / Organe",
     "sections.anatomy.fields.anat_search.help": "Recherchez des structures anatomiques dans l'ontologie UBERON.",
     "sections.anatomy.fields.anat_search.label": "Tissu ou organe (UBERON)",
     "sections.anatomy.fields.anat_search.placeholder": "Ex. : cerveau, hippocampe, foie, cœur…",
+    "sections.anatomy.fields.biobank_search.help": "Optionnel. Si le matériel provient d'une biobanque ou d'un stock cryoconservé, recherchez ici l'établissement détenteur, afin de retrouver ensemble les jeux de données issus de la même source.",
+    "sections.anatomy.fields.biobank_search.label": "Biobanque / Établissement source (ROR)",
+    "sections.anatomy.fields.biobank_search.placeholder": "Rechercher dans le registre ROR…",
     "sections.anatomy.fields.source_cell_type_search.help": "Optionnel. Le type cellulaire dont le modèle est dérivé (Cell Ontology), p. ex. pour une lignée cellulaire ou un modèle dérivé de cellules iPSC.",
     "sections.anatomy.fields.source_cell_type_search.label": "Type cellulaire source (CL)",
     "sections.anatomy.fields.source_cell_type_search.placeholder": "Ex. Fibroblaste, Hépatocyte, Cellule souche pluripotente induite…",
@@ -112,6 +116,7 @@
     "sections.creators.fields.role.options.DataManager.label": "Responsable",
     "sections.creators.fields.role.options.Researcher.label": "Auteur",
     "sections.creators.title": "Créateur",
+    "sections.diet.display_mapping.labels.EFO": "Régime alimentaire",
     "sections.diet.fields.diet_search.help": "Recherchez des interventions alimentaires dans l'Experimental Factor Ontology.",
     "sections.diet.fields.diet_search.label": "Régime alimentaire (EFO)",
     "sections.diet.fields.diet_search.placeholder": "Ex. : régime hyperlipidique, restriction calorique, régime occidental…",
@@ -124,6 +129,7 @@
     "sections.disease.fields.disease_search.placeholder": "Ex. : maladie d'Alzheimer, diabète de type 2…",
     "sections.disease.fields.disease_source.help": "Comment le modèle de maladie a été obtenu. Aucun terme d'ontologie unique ne couvre cette distinction : c'est un choix contrôlé simple, pas un champ rattaché à une ontologie.",
     "sections.disease.fields.disease_source.label": "Source de la maladie",
+    "sections.disease.fields.disease_source.options.0.label": "— Non précisé —",
     "sections.disease.fields.disease_source.options.Donor.label": "Donneur (échantillon issu d’un patient)",
     "sections.disease.fields.disease_source.options.Induced.label": "Induite (p. ex. chimiquement ou génétiquement)",
     "sections.disease.fields.disease_source.options.Parental_cell_line.label": "Lignée cellulaire parentale",
@@ -131,6 +137,7 @@
     "sections.disease.fields.phenotype_search.label": "Phénotype observé (UPhenO)",
     "sections.disease.fields.phenotype_search.placeholder": "Ex. : perte de poids, hypertrophie splénique, déficit moteur…",
     "sections.disease.title": "Modèle de maladie",
+    "sections.genes.display_mapping.labels.NCIT": "Type de mutation",
     "sections.genes.display_mapping.labels.SO": "Type de mutation",
     "sections.genes.display_mapping.labels.TransgeneOrigin": "Origine du transgène",
     "sections.genes.display_mapping.labels.alleleAccessionId": "Allèle",
@@ -291,9 +298,6 @@
     "vocabularies.xenbase_line_types.items.Transgenic.label": "Transgénique",
     "vocabularies.xenbase_line_types.items.Wild-Type_strain.label": "Souche sauvage",
     "vocabularies.xenbase_line_types.items.__OTHER__.label": "Autre / texte libre",
-    "vocabularies.xenbase_line_types.label": "Types de lignées Xenbase",
-    "sections.disease.fields.disease_source.options.0.label": "— Non précisé —",
-    "sections.genes.display_mapping.labels.NCIT": "Type de mutation",
-    "sections.diet.display_mapping.labels.EFO": "Régime alimentaire"
+    "vocabularies.xenbase_line_types.label": "Types de lignées Xenbase"
   }
 }
