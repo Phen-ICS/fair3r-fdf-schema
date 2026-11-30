@@ -72,6 +72,12 @@ class BuildDocsTests(unittest.TestCase):
             self.assertIn(f'data-id="{tag}"', page, tag)
         self.assertNotIn("mermaid", page.lower().replace("a mermaid chart", ""))
 
+    def test_the_home_page_opens_the_diagram_in_a_modal(self):
+        home = self.pages["index.html"]
+        self.assertIn("data-open-diagram", home)
+        self.assertIn('id="dgm-modal"', home)
+        self.assertIn('href="diagram.html"', home)
+
     def test_the_readme_sections_become_pages(self):
         for title in ("Quick start", "Field types reference", "API configuration"):
             self.assertIn(

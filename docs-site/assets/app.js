@@ -27,7 +27,25 @@
     pre.appendChild(button);
   });
 
-  document.querySelectorAll("[data-diagram]").forEach(initDiagram);
+  document.querySelectorAll("[data-diagram]").forEach(function (root) {
+    if (!root.closest("dialog")) { initDiagram(root); }
+  });
+
+  // Home: the miniature opens the diagram in a modal (set up on first opening, once it has a size)
+  var opener = document.querySelector("[data-open-diagram]");
+  var modal = document.getElementById("dgm-modal");
+  if (opener && modal && modal.showModal) {
+    var viewer = modal.querySelector("[data-diagram]");
+    var ready = false;
+    opener.addEventListener("click", function () {
+      modal.showModal();
+      if (ready) { viewer.refit(); } else { initDiagram(viewer); ready = true; }
+    });
+    modal.addEventListener("click", function (e) { if (e.target === modal) { modal.close(); } });
+    modal.querySelector("[data-close]").addEventListener("click", function () { modal.close(); });
+  } else if (opener) {
+    opener.addEventListener("click", function () { window.location.href = "diagram.html"; });
+  }
 
   // Hovering a section or a source of the overview dims everything not linked to it.
   function highlight(svg) {
@@ -145,6 +163,7 @@
         }
       });
     });
+    root.refit = function () { fit(current); };
     document.addEventListener("fullscreenchange", function () {
       var full = document.fullscreenElement === root;
       var button = root.querySelector('[data-act="full"]');

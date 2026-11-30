@@ -636,6 +636,26 @@ def overview_svg(schema: dict) -> str:
     return "".join(out)
 
 
+def diagram_viewer(schema: dict, modal: bool = False) -> str:
+    zoom = (
+        '<button type="button" data-act="out" title="Zoom out">−</button>'
+        '<button type="button" data-act="in" title="Zoom in">+</button>'
+        '<button type="button" data-act="fit">Fit</button>'
+    )
+    extra = (
+        '<a class="dgm-link" href="diagram.html">Open the page ↗</a>'
+        '<button type="button" data-close title="Close (Esc)">✕ Close</button>'
+        if modal
+        else '<button type="button" data-act="full" title="Full screen">⛶ Full screen</button>'
+    )
+    return (
+        '<div class="dgm" data-diagram><div class="dgm-bar"><span class="dgm-title">Sections and sources</span>'
+        f'<div class="dgm-tools">{zoom}{extra}</div></div>'
+        '<div class="dgm-views"><div class="dgm-view" data-name="overview" data-fit="contain">'
+        f'<div class="dgm-stage">{overview_svg(schema)}</div></div></div></div>'
+    )
+
+
 def diagram_page(schema: dict) -> Page:
     body = (
         "<p>How the form is put together: the sections of the form on the left (border in the "
@@ -643,13 +663,7 @@ def diagram_page(schema: dict) -> Page:
         "their fields search on the right, with the same badges as in the form. Hover a section or a "
         "source to follow its links; drag to move, <kbd>Ctrl</kbd> + wheel or the buttons to zoom. "
         "Generated from <code>fdf_schema.json</code>.</p>"
-        '<div class="dgm" data-diagram><div class="dgm-bar"><span class="dgm-title">Sections and sources</span>'
-        '<div class="dgm-tools"><button type="button" data-act="out" title="Zoom out">−</button>'
-        '<button type="button" data-act="in" title="Zoom in">+</button>'
-        '<button type="button" data-act="fit">Fit</button>'
-        '<button type="button" data-act="full" title="Full screen">⛶ Full screen</button></div></div>'
-        f'<div class="dgm-views"><div class="dgm-view" data-name="overview" data-fit="contain">'
-        f'<div class="dgm-stage">{overview_svg(schema)}</div></div></div></div>'
+        f"{diagram_viewer(schema)}"
         '<p class="muted">Every field with its type and sources is on the <a href="fields.html">Fields</a> '
         "page; the same schema as a Mermaid chart (drawn by GitHub) is "
         f'<a href="{REPO_URL}/blob/main/docs/schema-diagram.md">docs/schema-diagram.md</a>.</p>'
@@ -816,12 +830,18 @@ def build(root: Path, out: Path) -> None:
         for v, label in figures
     )
     home = (
-        '<section class="hero"><p class="eyebrow">Phen-ICS · FAIR3R</p>'
+        '<section class="hero">'
+        '<button type="button" class="hero-map" data-open-diagram aria-haspopup="dialog" '
+        'aria-label="Open the schema overview">'
+        f'<span class="hero-map-thumb" aria-hidden="true">{overview_svg(schema)}</span>'
+        '<span class="hero-map-label">Schema overview <b>⤢</b></span></button>'
+        '<p class="eyebrow">Phen-ICS · FAIR3R</p>'
         "<h1>FDF <span>schema</span> documentation</h1>"
         '<p class="lead">The declarative configuration behind the Fair3R Dataset Form: fields, '
         "search sources, visibility and output rules, validated against a contract.</p>"
         f'<div class="figures">{figs}</div></section><div class="cards">{tiles}</div>'
         f'<h2 id="about">About this repository</h2>{home_body}'
+        f'<dialog id="dgm-modal" class="dgm-modal" aria-label="Schema overview">{diagram_viewer(schema, modal=True)}</dialog>'
     )
     write(
         "index.html",
