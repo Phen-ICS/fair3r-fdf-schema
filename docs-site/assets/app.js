@@ -58,6 +58,9 @@
     function over(id) {
       var linked = {};
       linked[id] = true;
+      // hovering a field: its section, and the fields next to it, stay readable
+      var section = id.split("/")[0];
+      linked[section] = true;
       edges.forEach(function (edge, i) {
         var hot = ids[i].indexOf(id) !== -1;
         edge.classList.toggle("hot", hot);
@@ -66,7 +69,7 @@
       });
       nodes.forEach(function (node) {
         var own = node.getAttribute("data-id");
-        node.classList.toggle("dim", !linked[own] && own.indexOf(id + "/") !== 0);
+        node.classList.toggle("dim", !linked[own] && own.indexOf(section + "/") !== 0);
       });
     }
     function clear() {
