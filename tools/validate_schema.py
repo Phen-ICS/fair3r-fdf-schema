@@ -97,10 +97,13 @@ def validate(config: dict, locales: dict | None = None) -> list[str]:
                 errors.append(f"{sid}: prefill_from_user requires a repeatable section")
             for field_id, rule in prefill["fields"].items():
                 target = resolve(field_id, f"{sid}/prefill_from_user", local)
-                if ("value" in rule) == ("profile" in rule):
-                    errors.append(f"{sid}/prefill_from_user/{field_id}: give either value or profile")
+                sources = [key for key in ("value", "profile", "search_profile") if key in rule]
+                if not sources or ("value" in rule and len(sources) > 1):
+                    errors.append(f"{sid}/prefill_from_user/{field_id}: give either value, or profile and/or search_profile")
                 if "label_profile" in rule and (target and target[1]["type"] != "api_search" or "profile" not in rule):
                     errors.append(f"{sid}/prefill_from_user/{field_id}: label_profile needs profile, on a search field")
+                if "search_profile" in rule and target and target[1]["type"] != "api_search":
+                    errors.append(f"{sid}/prefill_from_user/{field_id}: search_profile is for a search field")
                 if "value" in rule and target and target[1]["type"] == "select" and rule["value"] not in options_for(target[1]):
                     errors.append(f"{sid}/prefill_from_user/{field_id}: value is not an option")
         if "output" in section:
