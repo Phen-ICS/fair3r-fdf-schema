@@ -802,6 +802,7 @@ Make sure the API's `mapper.extra` actually sets the key referenced by `bind_to`
 | `visible_if` | Visibility condition for a field |
 | `repeatable` | Section can be repeated |
 | `initial_instances` | Pre-filled rows for repeatable sections |
+| `prefill_from_user` | On a repeatable section: which of its fields the consumer may fill in an empty instance from the signed-in user's profile (`fields.<id>.value` fixed, or `.profile` / `.label_profile` keys of the profile), see "Repeatable sections" |
 | `depends_on` | Parent field required before API query |
 | `deprecated` | On an API: `since`, `replaced_by` (and `reason`) of a retired API, see "Deprecating an API" |
 | `api` | Default API for `api_search` fields |
