@@ -91,6 +91,18 @@ def validate(config: dict, locales: dict | None = None) -> list[str]:
                 errors.append(f"{sid}: condition must select an existing checkbox value")
         if condition.get("type") == "organism_trigger":
             resolve(condition["trigger"], sid, local)
+        prefill = section.get("prefill_from_user")
+        if prefill:
+            if not section.get("repeatable"):
+                errors.append(f"{sid}: prefill_from_user requires a repeatable section")
+            for field_id, rule in prefill["fields"].items():
+                target = resolve(field_id, f"{sid}/prefill_from_user", local)
+                if ("value" in rule) == ("profile" in rule):
+                    errors.append(f"{sid}/prefill_from_user/{field_id}: give either value or profile")
+                if "label_profile" in rule and (target and target[1]["type"] != "api_search" or "profile" not in rule):
+                    errors.append(f"{sid}/prefill_from_user/{field_id}: label_profile needs profile, on a search field")
+                if "value" in rule and target and target[1]["type"] == "select" and rule["value"] not in options_for(target[1]):
+                    errors.append(f"{sid}/prefill_from_user/{field_id}: value is not an option")
         if "output" in section:
             if section["output"].get("mode") != "collect_object" or not section.get("repeatable"):
                 errors.append(f"{sid}: section output requires repeatable collect_object")

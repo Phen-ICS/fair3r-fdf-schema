@@ -391,6 +391,14 @@ Available display types:
   "initial_instances": 0,
   "repeat_label": "Contributor",
   "add_label": "+ Add Contributor",
+  "prefill_from_user": {
+    "fields": {
+      "nameType": { "value": "Personal" },
+      "given_name": { "profile": "given_name" },
+      "family_name": { "profile": "family_name" },
+      "orcid": { "profile": "orcid_url", "label_profile": "name" }
+    }
+  },
   "output": {
     "path": "contributors",
     "mode": "collect_object"
@@ -398,6 +406,8 @@ Available display types:
   "fields": [ ... ]
 }
 ```
+
+`prefill_from_user` (optional, repeatable sections only) lets the consumer offer to fill an **empty** instance from the profile of the signed-in user, and stop offering it once the person is in the section. Each key of `fields` is a field id of the section. `value` is a fixed value (an option, for a `select`); `profile` names a key of the profile the consumer holds; `label_profile` names the key of its label (for an `api_search` field, whose value is an id and a label). Give either `value` or `profile`. The keys of the profile belong to the consumer: ckanext-fair3r offers `given_name`, `family_name`, `name` and `orcid_url` (the iD of the user's linked ORCID account, with the name of its public record). Without a profile, nothing is offered.
 
 - **`initial_instances`**: `0` = no pre-filled rows; `1` = one row shown by default
 - Only works when `repeatable: true`
@@ -1060,6 +1070,8 @@ Add an entry here for each significant schema change:
 - Bumped schema version to 3.1.5
 - The `orcid` API gets a `source_tag` (`ORCID`): the ORCID iD field of the creators and contributors sections had no source badge at the right of its title, the only field searching an API without a `source_tag` nor an ontology to name it by
 - Bumped schema version to 3.1.6
+- New optional section property `prefill_from_user` (contract, validator and tests; see Repeatable sections): the `creators` and `contributors` sections declare it, so a consumer holding the profile of the signed-in user can fill an empty author in with the name type, the given and family name and the ORCID iD in one click
+- Bumped schema version to 3.1.7
 
 ---
 
