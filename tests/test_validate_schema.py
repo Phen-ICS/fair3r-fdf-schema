@@ -41,8 +41,9 @@ class ContractTests(unittest.TestCase):
         # the consumer fills an empty author in from the signed-in user: what it names must exist
         bad = {
             "unknown field": ({"nope": {"profile": "name"}}, "unresolved"),
-            "both sources": ({"given_name": {"value": "x", "profile": "name"}}, "either value or profile"),
-            "no source": ({"given_name": {"label_profile": "name"}}, "either value or profile"),
+            "both sources": ({"given_name": {"value": "x", "profile": "name"}}, "either value, or profile"),
+            "no source": ({"given_name": {"label_profile": "name"}}, "either value, or profile"),
+            "search_profile on a plain field": ({"given_name": {"search_profile": "name"}}, "search_profile is for a search field"),
             "value not an option": ({"nameType": {"value": "Alien"}}, "not an option"),
             "label on a plain field": ({"given_name": {"profile": "given_name", "label_profile": "name"}}, "label_profile"),
         }

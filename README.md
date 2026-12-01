@@ -396,7 +396,8 @@ Available display types:
       "nameType": { "value": "Personal" },
       "given_name": { "profile": "given_name" },
       "family_name": { "profile": "family_name" },
-      "orcid": { "profile": "orcid_url", "label_profile": "name" }
+      "orcid": { "profile": "orcid_url", "label_profile": "name" },
+      "affiliation": { "profile": "affiliation_ror", "label_profile": "affiliation_name", "search_profile": "affiliation_name" }
     }
   },
   "output": {
@@ -407,7 +408,7 @@ Available display types:
 }
 ```
 
-`prefill_from_user` (optional, repeatable sections only) lets the consumer offer to fill an **empty** instance from the profile of the signed-in user, and stop offering it once the person is in the section. Each key of `fields` is a field id of the section. `value` is a fixed value (an option, for a `select`); `profile` names a key of the profile the consumer holds; `label_profile` names the key of its label (for an `api_search` field, whose value is an id and a label). Give either `value` or `profile`. The keys of the profile belong to the consumer: ckanext-fair3r offers `given_name`, `family_name`, `name` and `orcid_url` (the iD of the user's linked ORCID account, with the name of its public record). Without a profile, nothing is offered.
+`prefill_from_user` (optional, repeatable sections only) lets the consumer offer to fill an **empty** instance from the profile of the signed-in user, and stop offering it once the person is in the section. Each key of `fields` is a field id of the section. `value` is a fixed value (an option, for a `select`); `profile` names a key of the profile the consumer holds; `label_profile` names the key of its label (for an `api_search` field, whose value is an id and a label). Give either `value`, or `profile` and/or `search_profile`: `search_profile` names a key whose text is typed in the search of a search field (so the person picks the result) when `profile` has no value to select one, for example an employer known by name only. The keys of the profile belong to the consumer: ckanext-fair3r offers `given_name`, `family_name`, `name` and `orcid_url` (the iD of the user's linked ORCID account, with the name of its public record), and `affiliation_name` and `affiliation_ror` (the current public employment of that record, with its ROR when ORCID gives one). Without a profile, nothing is offered.
 
 - **`initial_instances`**: `0` = no pre-filled rows; `1` = one row shown by default
 - Only works when `repeatable: true`
@@ -802,7 +803,7 @@ Make sure the API's `mapper.extra` actually sets the key referenced by `bind_to`
 | `visible_if` | Visibility condition for a field |
 | `repeatable` | Section can be repeated |
 | `initial_instances` | Pre-filled rows for repeatable sections |
-| `prefill_from_user` | On a repeatable section: which of its fields the consumer may fill in an empty instance from the signed-in user's profile (`fields.<id>.value` fixed, or `.profile` / `.label_profile` keys of the profile), see "Repeatable sections" |
+| `prefill_from_user` | On a repeatable section: which of its fields the consumer may fill in an empty instance from the signed-in user's profile (`fields.<id>.value` fixed, or `.profile` / `.label_profile` / `.search_profile` keys of the profile), see "Repeatable sections" |
 | `depends_on` | Parent field required before API query |
 | `deprecated` | On an API: `since`, `replaced_by` (and `reason`) of a retired API, see "Deprecating an API" |
 | `api` | Default API for `api_search` fields |
@@ -1073,6 +1074,8 @@ Add an entry here for each significant schema change:
 - Bumped schema version to 3.1.6
 - New optional section property `prefill_from_user` (contract, validator and tests; see Repeatable sections): the `creators` and `contributors` sections declare it, so a consumer holding the profile of the signed-in user can fill an empty author in with the name type, the given and family name and the ORCID iD in one click
 - Bumped schema version to 3.1.7
+- `prefill_from_user` of `creators` and `contributors` also fills the `affiliation`: the ROR (`affiliation_ror`) and name of the employer of the profile when ORCID gives its ROR, else the name typed in the ROR search (`search_profile`, new in the contract) for the person to pick
+- Bumped schema version to 3.1.8
 
 ---
 
