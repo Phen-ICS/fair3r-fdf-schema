@@ -37,6 +37,26 @@ class ContractTests(unittest.TestCase):
         config["apis"]["orcid"]["depends_on"] = "nameType"
         self.assertTrue(any("ambiguous" in e for e in validate(config)))
 
+    def test_prefill_from_user_is_checked(self):
+        # the consumer fills an empty author in from the signed-in user: what it names must exist
+        bad = {
+            "unknown field": ({"nope": {"profile": "name"}}, "unresolved"),
+            "both sources": ({"given_name": {"value": "x", "profile": "name"}}, "either value or profile"),
+            "no source": ({"given_name": {"label_profile": "name"}}, "either value or profile"),
+            "value not an option": ({"nameType": {"value": "Alien"}}, "not an option"),
+            "label on a plain field": ({"given_name": {"profile": "given_name", "label_profile": "name"}}, "label_profile"),
+        }
+        for name, (fields, message) in bad.items():
+            with self.subTest(case=name):
+                config = deepcopy(self.config)
+                creators = next(s for s in config["sections"] if s["id"] == "creators")
+                creators["prefill_from_user"] = {"fields": fields}
+                self.assertIn(message, "\n".join(validate(config, self.locales)))
+        config = deepcopy(self.config)
+        keywords = next(s for s in config["sections"] if not s.get("repeatable"))
+        keywords["prefill_from_user"] = {"fields": {keywords["fields"][0]["id"]: {"profile": "name"}}}
+        self.assertIn("repeatable", "\n".join(validate(config, self.locales)))
+
     def test_locale_version_mismatch(self):
         locales = deepcopy(self.locales)
         locales["fr"]["version"] = "3.0.8"

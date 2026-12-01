@@ -1108,6 +1108,28 @@
           "type": "string",
           "minLength": 1
         },
+        "prefill_from_user": {
+          "type": "object",
+          "description": "Lets the consumer offer to fill an empty instance of this repeatable section from the profile of the signed-in user. Each key of fields is a field id of the section: value is a fixed value, profile names a key of the profile the consumer holds, label_profile names the key of its label (search fields).",
+          "required": ["fields"],
+          "additionalProperties": false,
+          "properties": {
+            "fields": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "value": {"type": "string"},
+                  "profile": {"type": "string", "minLength": 1},
+                  "label_profile": {"type": "string", "minLength": 1}
+                }
+              }
+            }
+          }
+        },
         "output": {
           "$ref": "#/$defs/output"
         },
