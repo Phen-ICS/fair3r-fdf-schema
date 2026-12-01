@@ -1058,6 +1058,8 @@ Add an entry here for each significant schema change:
 - Bumped schema version to 3.1.4
 - `strain_search`'s `help` says that a strain name copied from an MGI page loses the angle brackets MGI writes around its allele (`C57BL/6JSfdAnu-Ikzf1<plstc>` becomes `...Ikzf1plstc`) and then finds nothing in MouseMine, and what to type instead: the start of the name, the allele nickname or its gene. Checked against MouseMine: `C57BL/6JSfdAnu` (16 strains), `Plastic` (4) and `Ikzf1` (4) find strains, the name without brackets finds none
 - Bumped schema version to 3.1.5
+- The `orcid` API gets a `source_tag` (`ORCID`): the ORCID iD field of the creators and contributors sections had no source badge at the right of its title, the only field searching an API without a `source_tag` nor an ontology to name it by
+- Bumped schema version to 3.1.6
 
 ---
 
