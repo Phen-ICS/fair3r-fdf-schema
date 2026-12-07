@@ -1077,6 +1077,11 @@ Add an entry here for each significant schema change:
 - `prefill_from_user` of `creators` and `contributors` also fills the `affiliation`: the ROR (`affiliation_ror`) and name of the employer of the profile when ORCID gives its ROR, else the name typed in the ROR search (`search_profile`, new in the contract) for the person to pick
 - Bumped schema version to 3.1.8
 
+## [2026-12-07]
+- Added `Mixed sex` (`PATO:0001338`) to `sex_presets`, for a cohort of both sexes: checked live that PATO has no term for "undetermined" sex, which is already covered by leaving the field empty, so no multi-select or extra option was added for that case
+- Updated `publisher_name`'s and `publisher_ror`'s `default`/`default_label` to ROR's current registered display name for `03cjqqq10`: checked live against the ROR API, "Institut Clinique de la souris" is now only a historical alias there, not the name a fresh search would show
+- Bumped schema version to 3.1.9
+
 ---
 
 ## Authors & credits
